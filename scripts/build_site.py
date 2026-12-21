@@ -35,12 +35,14 @@ for name, s in by_member.items():
     for k in s: papers[k]['m'].append(name)
 plist = [papers[k] for k in ids]
 pc = collections.Counter(m for p in P for m in p['members'])
+# Members whose publication matching is still awaiting the department's confirmation
+VERIFY = {'عائدة يوسف عبد الرحمن محمد حبيب', 'احمد عبدالباقي ابراهيم محمد', 'مصطفى أحمد رزق جاب الله'}
 members = []
 for rank, name, aids in M:
     ps = [papers[k] for k in by_member.get(name, [])]
     qc = collections.Counter(p['q'] for p in ps)
     members.append(dict(name=name, rank=rank, pubs=len(ps), cites=sum(p['c'] for p in ps), h=h([p['c'] for p in ps]),
-        q1=qc['Q1'], q2=qc['Q2'], patents=pc.get(name, 0)))
+        q1=qc['Q1'], q2=qc['Q2'], patents=pc.get(name, 0), verify=name in VERIFY))
 out = dict(updated=datetime.date.today().isoformat(), papers=plist, members=members, patents=P, patents_pre=P0)
 os.makedirs(SITE, exist_ok=True)
 json.dump(out, open(os.path.join(SITE, 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

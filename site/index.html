@@ -64,6 +64,7 @@ td.en{direction:ltr;text-align:left;font-size:12px}
 .Q1{background:var(--green)}.Q2{background:var(--blue)}.Q3{background:var(--orange)}.Q4{background:var(--pink)}.na{background:#B8C0CC}
 .g{background:var(--green)}.p{background:var(--blue)}
 .rk{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;white-space:nowrap;background:#EEF1F6}
+.vb{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;background:#FFF4D6;color:#8A5A00;border:1px solid #F0D58A}
 .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--blue))}
 .pkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
 .pk{border-radius:16px;padding:16px;color:#fff}
@@ -144,6 +145,7 @@ a{color:var(--blue)}
 
   <section>
     <div class="sh"><div class="no" style="background:var(--green)">4</div><div><h2>مؤشرات أعضاء هيئة التدريس</h2><p>اضغط على عنوان العمود للترتيب</p></div></div>
+    <p class="cap" id="vnote"></p>
     <div class="card tw"><table id="mtab"><thead><tr><th data-s="name">العضو</th><th data-s="rank">المرتبة</th><th class="n" data-s="pubs">الأبحاث</th><th class="n" data-s="cites">الاقتباسات</th><th class="n" data-s="h">مؤشر h</th><th class="n" data-s="q1">Q1</th><th class="n" data-s="q2">Q2</th><th class="n" data-s="patents">براءات</th><th data-s="share" style="min-width:140px">نسبة Q1+Q2</th></tr></thead><tbody id="mt"></tbody></table></div>
   </section>
 
@@ -180,6 +182,8 @@ function init() {
   document.getElementById('fy2').onchange = e => { S.y2 = +e.target.value; render(); };
   document.getElementById('reset').onclick = () => { S = {m: '', r: '', y1: 2016, y2: 2026}; fm.value = ''; fr.value = ''; document.getElementById('fy1').value = 2016; document.getElementById('fy2').value = 2026; render(); };
   document.querySelectorAll('#mtab th').forEach(th => th.onclick = () => { const k = th.dataset.s; sortDir = sortKey === k ? -sortDir : -1; sortKey = k; render(); });
+  const vv = D.members.filter(m => m.verify).map(m => m.name);
+  if (vv.length) document.getElementById('vnote').textContent = 'الأعضاء المعلَّمون بـ«قيد التحقق» (' + vv.join('، ') + ') لا تزال مطابقة أبحاثهم بانتظار مراجعة القسم، وأرقامهم أولية.';
   document.getElementById('foot').textContent += ' آخر تحديث للبيانات: ' + D.updated + '.';
 }
 
@@ -286,7 +290,7 @@ function hbars(el, rows, opt) {
 }
 
 function drawMembers(papers, names) {
-  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q12 = p.filter(x => x.q === 'Q1' || x.q === 'Q2').length; return {k: m.name, v: p.length, p: q12, sel: S.m === m.name, tip: [m.name + ' · ' + m.rank, p.length + ' بحثًا · ' + fmt(d3.sum(p, x => x.c)) + ' اقتباسًا', 'Q1+Q2: ' + q12]}; }).filter(r => r.v).sort((a, b) => b.v - a.v);
+  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q12 = p.filter(x => x.q === 'Q1' || x.q === 'Q2').length; return {k: m.name, v: p.length, p: q12, sel: S.m === m.name, tip: [m.name + ' · ' + m.rank, p.length + ' بحثًا · ' + fmt(d3.sum(p, x => x.c)) + ' اقتباسًا', 'Q1+Q2: ' + q12].concat(m.verify ? ['مطابقة الأبحاث قيد التحقق'] : [])}; }).filter(r => r.v).sort((a, b) => b.v - a.v);
   hbars(document.getElementById('members'), rows, {bh: 26, click: r => { S.m = S.m === r.k ? '' : r.k; document.getElementById('fm').value = S.m; render(); window.scrollTo({top: 0, behavior: motion ? 'smooth' : 'auto'}); }});
 }
 
@@ -308,11 +312,11 @@ function drawPatTable(pats) {
 }
 
 function drawMemberTable(papers, pats, names) {
-  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q1 = p.filter(x => x.q === 'Q1').length, q2 = p.filter(x => x.q === 'Q2').length; return {name: m.name, rank: m.rank, pubs: p.length, cites: d3.sum(p, x => x.c), h: hidx(p.map(x => x.c)), q1, q2, patents: pats.filter(x => x.members.includes(m.name)).length, share: p.length ? (q1 + q2) / p.length : 0}; }).filter(r => r.pubs || r.patents);
+  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q1 = p.filter(x => x.q === 'Q1').length, q2 = p.filter(x => x.q === 'Q2').length; return {verify: m.verify, name: m.name, rank: m.rank, pubs: p.length, cites: d3.sum(p, x => x.c), h: hidx(p.map(x => x.c)), q1, q2, patents: pats.filter(x => x.members.includes(m.name)).length, share: p.length ? (q1 + q2) / p.length : 0}; }).filter(r => r.pubs || r.patents);
   rows.sort((a, b) => (typeof a[sortKey] === 'string' ? a[sortKey].localeCompare(b[sortKey], 'ar') : a[sortKey] - b[sortKey]) * sortDir);
   const tb = document.getElementById('mt'); tb.replaceChildren();
   rows.forEach(r => { const tr = tb.insertRow(); tr.className = 'clickable'; tr.onclick = () => { S.m = r.name; document.getElementById('fm').value = r.name; render(); window.scrollTo({top: 0, behavior: motion ? 'smooth' : 'auto'}); };
-    cell(tr, r.name); const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = r.rank; cell(tr, rk);
+    const nc = cell(tr, r.name); if (r.verify) { const v = document.createElement('span'); v.className = 'vb'; v.textContent = 'قيد التحقق'; nc.appendChild(v); } const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = r.rank; cell(tr, rk);
     cell(tr, fmt(r.pubs), 'n'); cell(tr, fmt(r.cites), 'n'); cell(tr, r.h, 'n'); cell(tr, r.q1, 'n'); cell(tr, r.q2, 'n'); cell(tr, r.patents ? pill('', r.patents) : '—', 'n');
     if (r.patents) tr.cells[7].firstChild.style.background = '#E9A800';
     const w = document.createElement('div'); w.style.cssText = 'display:flex;align-items:center;gap:8px'; const b = document.createElement('div'); b.style.cssText = 'flex:1;background:#EEF1F6;border-radius:4px;height:8px'; const bi = document.createElement('div'); bi.className = 'bar'; bi.style.width = (r.share * 100) + '%'; b.appendChild(bi); const t = document.createElement('span'); t.textContent = d3.format('.0%')(r.share); t.style.fontSize = '12px'; w.append(b, t); cell(tr, w); });
