@@ -22,7 +22,6 @@ svg text{font-family:'Noto Kufi Arabic',sans-serif}
 @keyframes float{50%{transform:translateY(24px) scale(1.05)}}
 .hero .top{font-size:14px;opacity:.85}
 .hero h1{font-size:clamp(30px,5vw,52px);margin:14px 0 10px;font-weight:800;line-height:1.3}
-.hero h1 span{color:#7FF0E3}
 .hero .lead{font-size:17px;opacity:.95;max-width:760px;line-height:1.9}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:-90px;position:relative;z-index:2}
 .stat{background:#fff;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(11,37,69,.08);border-top:5px solid var(--c);transition:transform .2s}
@@ -53,8 +52,8 @@ section{margin:26px 0}
 .hl span{font-size:12.5px;color:var(--muted);line-height:1.7}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-th{background:var(--navy);color:#fff;padding:10px;text-align:right;white-space:nowrap;cursor:pointer;user-select:none}
-th:first-child{border-top-right-radius:12px}th:last-child{border-top-left-radius:12px}
+th{background:var(--navy);color:#fff;padding:10px;text-align:start;white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child{border-start-start-radius:12px}th:last-child{border-start-end-radius:12px}
 td{padding:9px 10px;border-bottom:1px solid var(--line)}
 tr:nth-child(even) td{background:#FAFBFE}
 tbody tr:hover td{background:#EEF7F6}
@@ -74,117 +73,185 @@ a{color:var(--blue)}
 .foot{color:var(--muted);font-size:12px;text-align:center;padding:30px 0 40px;line-height:1.9}
 .clickable{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.hero .blob{animation:none}}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang{font-family:inherit;font-size:14px;font-weight:600;color:#0B2545;background:#fff;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.lang:hover{background:#7FF0E3}
+.hero h1 .acc{color:#7FF0E3}
+.legend b{font-weight:400}
+html[dir=ltr] body{font-family:'Noto Kufi Arabic',system-ui,sans-serif}
 </style>
+
 </head>
 <body>
 <header class="hero">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="wrap" style="position:relative">
-    <div class="top">جامعة نجران · كلية العلوم والآداب · قسم الكيمياء</div>
-    <h1>تميّز البحث العلمي<br><span>في قسم الكيمياء</span></h1>
-    <p class="lead" id="lead">مؤشرات الإنتاج البحثي لأعضاء هيئة التدريس 2016 – 2026</p>
+    <div class="toprow"><div class="top" data-t="org"></div><button class="lang" id="lang" type="button"></button></div>
+    <h1><span data-t="h1a"></span><br><span class="acc" data-t="h1b"></span></h1>
+    <p class="lead" id="lead"></p>
   </div>
 </header>
 
 <main class="wrap">
   <div class="stats">
-    <div class="stat" style="--c:var(--teal)"><div class="v" data-k="papers">0</div><div class="l">بحث منشور</div></div>
-    <div class="stat" style="--c:var(--purple)"><div class="v" data-k="cites">0</div><div class="l">اقتباس</div></div>
-    <div class="stat" style="--c:var(--green)"><div class="v" data-k="q12" data-f="pct">0</div><div class="l">في مجلات Q1 وQ2</div></div>
-    <div class="stat" style="--c:var(--pink)"><div class="v" data-k="h">0</div><div class="l">مؤشر h</div></div>
-    <div class="stat" style="--c:var(--gold)"><div class="v" data-k="patents">0</div><div class="l">براءة اختراع</div></div>
-    <div class="stat" style="--c:var(--blue)"><div class="v" data-k="researchers">0</div><div class="l">باحث له منشورات</div></div>
+    <div class="stat" style="--c:var(--teal)"><div class="v" data-k="papers">0</div><div class="l" data-t="kPapers"></div></div>
+    <div class="stat" style="--c:var(--purple)"><div class="v" data-k="cites">0</div><div class="l" data-t="kCites"></div></div>
+    <div class="stat" style="--c:var(--green)"><div class="v" data-k="q12" data-f="pct">0</div><div class="l" data-t="kQ12"></div></div>
+    <div class="stat" style="--c:var(--pink)"><div class="v" data-k="h">0</div><div class="l" data-t="kH"></div></div>
+    <div class="stat" style="--c:var(--gold)"><div class="v" data-k="patents">0</div><div class="l" data-t="kPat"></div></div>
+    <div class="stat" style="--c:var(--blue)"><div class="v" data-k="researchers">0</div><div class="l" data-t="kRes"></div></div>
   </div>
 
   <div class="filters">
-    <label>العضو</label><select id="fm"><option value="">كل أعضاء القسم</option></select>
-    <label>المرتبة</label><select id="fr"><option value="">كل المراتب</option></select>
-    <label>من سنة</label><select id="fy1"></select>
-    <label>إلى</label><select id="fy2"></select>
-    <button class="reset" id="reset">إعادة الضبط</button>
+    <label for="fm" data-t="fMember"></label><select id="fm"></select>
+    <label for="fr" data-t="fRank"></label><select id="fr"></select>
+    <label for="fy1" data-t="fFrom"></label><select id="fy1"></select>
+    <label for="fy2" data-t="fTo"></label><select id="fy2"></select>
+    <button class="reset" id="reset" type="button" data-t="reset"></button>
     <span class="ftag" id="ftag"></span>
   </div>
 
   <section>
-    <div class="sh"><div class="no" style="background:var(--blue)">1</div><div><h2>نمو الإنتاج البحثي</h2><p>مرّر المؤشر فوق الأعمدة لرؤية التفاصيل</p></div></div>
+    <div class="sh"><div class="no" style="background:var(--blue)">1</div><div><h2 data-t="s1"></h2><p data-t="s1p"></p></div></div>
     <div class="card">
-      <h3>عدد الأبحاث سنويًا حسب تصنيف المجلة</h3>
-      <div class="legend"><span><i style="background:var(--green)"></i>Q1</span><span><i style="background:var(--blue)"></i>Q2</span><span><i style="background:#C9D3E0"></i>Q3 وQ4 وغير المصنف</span></div>
+      <h3 data-t="c1"></h3>
+      <div class="legend"><span><i style="background:var(--green)"></i>Q1</span><span><i style="background:var(--blue)"></i>Q2</span><span><i style="background:#C9D3E0"></i><b data-t="lgOther"></b></span></div>
       <div class="chart" id="years"></div>
     </div>
     <div class="hl" id="hl"></div>
   </section>
 
   <section class="grid">
-    <div class="card"><h3>توزيع الأبحاث حسب تصنيف المجلة</h3><p class="cap">التصنيف حسب SCImago (أفضل ربع للمجلة).</p><div class="chart" id="donut"></div></div>
-    <div class="card"><h3>الاقتباسات حسب سنة النشر</h3><p class="cap">الأبحاث الأحدث لم تجمع اقتباساتها بعد.</p><div class="chart" id="cites"></div></div>
+    <div class="card"><h3 data-t="c2"></h3><p class="cap" data-t="c2p"></p><div class="chart" id="donut"></div></div>
+    <div class="card"><h3 data-t="c3"></h3><p class="cap" data-t="c3p"></p><div class="chart" id="cites"></div></div>
   </section>
 
   <section>
-    <div class="sh"><div class="no" style="background:var(--gold)">2</div><div><h2>براءات الاختراع</h2><p>براءات أعضاء القسم المسجلة</p></div></div>
+    <div class="sh"><div class="no" style="background:var(--gold)">2</div><div><h2 data-t="s2"></h2><p data-t="s2p"></p></div></div>
     <div class="pkpis">
-      <div class="pk" style="background:linear-gradient(135deg,#E9A800,#F28C28)"><div class="v" data-k="patents">0</div><div class="l">براءة اختراع 2016–2026</div></div>
-      <div class="pk" style="background:var(--green)"><div class="v" data-k="granted">0</div><div class="l">ممنوحة</div></div>
-      <div class="pk" style="background:var(--blue)"><div class="v" data-k="pending">0</div><div class="l">طلبات منشورة</div></div>
-      <div class="pk" style="background:var(--purple)"><div class="v" data-k="inventors">0</div><div class="l">أعضاء مخترعون</div></div>
+      <div class="pk" style="background:linear-gradient(135deg,#E9A800,#F28C28)"><div class="v" data-k="patents">0</div><div class="l" data-t="pAll"></div></div>
+      <div class="pk" style="background:var(--green)"><div class="v" data-k="granted">0</div><div class="l" data-t="pGr"></div></div>
+      <div class="pk" style="background:var(--blue)"><div class="v" data-k="pending">0</div><div class="l" data-t="pPe"></div></div>
+      <div class="pk" style="background:var(--purple)"><div class="v" data-k="inventors">0</div><div class="l" data-t="pInv"></div></div>
     </div>
     <div class="grid">
-      <div class="card"><h3>عدد البراءات لكل عضو</h3><div class="chart" id="inv" style="min-height:180px"></div></div>
-      <div class="card"><h3>قائمة البراءات</h3><div class="tw"><table><thead><tr><th>رقم البراءة</th><th>موضوع الاختراع</th><th class="n">السنة</th><th class="n">الحالة</th></tr></thead><tbody id="pt"></tbody></table></div>
+      <div class="card"><h3 data-t="c4"></h3><div class="chart" id="inv" style="min-height:180px"></div></div>
+      <div class="card"><h3 data-t="c5"></h3><div class="tw"><table><thead><tr><th data-t="tNo"></th><th data-t="tTitle"></th><th class="n" data-t="tYear"></th><th class="n" data-t="tStatus"></th></tr></thead><tbody id="pt"></tbody></table></div>
         <p class="cap" style="margin-top:10px" id="pre"></p></div>
     </div>
   </section>
 
   <section>
-    <div class="sh"><div class="no" style="background:var(--purple)">3</div><div><h2>إنتاج الباحثين</h2><p>اضغط على اسم العضو لعرض مؤشراته فقط</p></div></div>
+    <div class="sh"><div class="no" style="background:var(--purple)">3</div><div><h2 data-t="s3"></h2><p data-t="s3p"></p></div></div>
     <div class="card">
-      <div class="legend"><span><i style="background:var(--green)"></i>في مجلات Q1 وQ2</span><span><i style="background:#C9D3E0"></i>بقية الأبحاث</span></div>
+      <div class="legend"><span><i style="background:var(--green)"></i><b data-t="lgQ12"></b></span><span><i style="background:#C9D3E0"></i><b data-t="lgRest"></b></span></div>
       <div class="chart" id="members"></div>
     </div>
   </section>
 
   <section>
-    <div class="sh"><div class="no" style="background:var(--green)">4</div><div><h2>مؤشرات أعضاء هيئة التدريس</h2><p>اضغط على عنوان العمود للترتيب</p></div></div>
+    <div class="sh"><div class="no" style="background:var(--green)">4</div><div><h2 data-t="s4"></h2><p data-t="s4p"></p></div></div>
     <p class="cap" id="vnote"></p>
-    <div class="card tw"><table id="mtab"><thead><tr><th data-s="name">العضو</th><th data-s="rank">المرتبة</th><th class="n" data-s="pubs">الأبحاث</th><th class="n" data-s="cites">الاقتباسات</th><th class="n" data-s="h">مؤشر h</th><th class="n" data-s="q1">Q1</th><th class="n" data-s="q2">Q2</th><th class="n" data-s="patents">براءات</th><th data-s="share" style="min-width:140px">نسبة Q1+Q2</th></tr></thead><tbody id="mt"></tbody></table></div>
+    <div class="card tw"><table id="mtab"><thead><tr><th data-s="name" data-t="hName"></th><th data-s="rank" data-t="hRank"></th><th class="n" data-s="pubs" data-t="hPubs"></th><th class="n" data-s="cites" data-t="hCites"></th><th class="n" data-s="h" data-t="kH"></th><th class="n" data-s="q1">Q1</th><th class="n" data-s="q2">Q2</th><th class="n" data-s="patents" data-t="hPat"></th><th data-s="share" style="min-width:140px" data-t="hShare"></th></tr></thead><tbody id="mt"></tbody></table></div>
   </section>
 
   <section class="grid">
-    <div class="card"><h3>أكثر المجلات نشرًا</h3><div class="tw"><table><thead><tr><th>المجلة</th><th class="n">التصنيف</th><th class="n">الأبحاث</th><th class="n">الاقتباسات</th></tr></thead><tbody id="jt"></tbody></table></div></div>
-    <div class="card"><h3>الأبحاث الأكثر اقتباسًا</h3><div class="tw"><table><thead><tr><th>عنوان البحث</th><th class="n">السنة</th><th class="n">التصنيف</th><th class="n">الاقتباسات</th></tr></thead><tbody id="tp"></tbody></table></div></div>
+    <div class="card"><h3 data-t="c6"></h3><div class="tw"><table><thead><tr><th data-t="hJ"></th><th class="n" data-t="hQ"></th><th class="n" data-t="hPubs"></th><th class="n" data-t="hCites"></th></tr></thead><tbody id="jt"></tbody></table></div></div>
+    <div class="card"><h3 data-t="c7"></h3><div class="tw"><table><thead><tr><th data-t="hPaper"></th><th class="n" data-t="tYear"></th><th class="n" data-t="hQ"></th><th class="n" data-t="hCites"></th></tr></thead><tbody id="tp"></tbody></table></div></div>
   </section>
 
-  <div class="foot" id="foot">مصادر البيانات: OpenAlex للأبحاث والاقتباسات، SCImago لتصنيف المجلات، Google Patents لبراءات الاختراع.</div>
+  <div class="foot" id="foot"></div>
 </main>
 
 <div class="tip" id="tip"></div>
 <script>
+const T = {
+ ar: {title:'تميّز البحث العلمي · قسم الكيمياء · جامعة نجران', org:'جامعة نجران · كلية العلوم والآداب · قسم الكيمياء', h1a:'تميّز البحث العلمي', h1b:'في قسم الكيمياء', lang:'English',
+  kPapers:'بحث منشور', kCites:'اقتباس', kQ12:'في مجلات Q1 و Q2', kH:'مؤشر h', kPat:'براءة اختراع', kRes:'باحث له منشورات',
+  fMember:'العضو', fRank:'المرتبة', fFrom:'من سنة', fTo:'إلى', reset:'إعادة الضبط', allM:'كل أعضاء القسم', allR:'كل المراتب',
+  s1:'نمو الإنتاج البحثي', s1p:'مرّر المؤشر فوق الأعمدة لرؤية التفاصيل', c1:'عدد الأبحاث سنويًا حسب تصنيف المجلة', lgOther:'Q3 و Q4 وغير المصنف',
+  c2:'توزيع الأبحاث حسب تصنيف المجلة', c2p:'التصنيف حسب SCImago (أفضل ربع للمجلة).', c3:'الاقتباسات حسب سنة النشر', c3p:'الأبحاث الأحدث لم تجمع اقتباساتها بعد.',
+  s2:'براءات الاختراع', s2p:'براءات أعضاء القسم المسجلة', pAll:'براءة اختراع 2016–2026', pGr:'ممنوحة', pPe:'طلبات منشورة', pInv:'أعضاء مخترعون',
+  c4:'عدد البراءات لكل عضو', c5:'قائمة البراءات', tNo:'رقم البراءة', tTitle:'موضوع الاختراع', tYear:'السنة', tStatus:'الحالة', granted:'ممنوحة', pending:'طلب منشور',
+  s3:'إنتاج الباحثين', s3p:'اضغط على اسم العضو لعرض مؤشراته فقط', lgQ12:'في مجلات Q1 و Q2', lgRest:'بقية الأبحاث',
+  s4:'مؤشرات أعضاء هيئة التدريس', s4p:'اضغط على عنوان العمود للترتيب', hName:'العضو', hRank:'المرتبة', hPubs:'الأبحاث', hCites:'الاقتباسات', hPat:'براءات', hShare:'نسبة Q1+Q2',
+  c6:'أكثر المجلات نشرًا', c7:'الأبحاث الأكثر اقتباسًا', hJ:'المجلة', hQ:'التصنيف', hPaper:'عنوان البحث', unq:'غير مصنف', verify:'قيد التحقق', vtip:'مطابقة الأبحاث قيد التحقق',
+  vnote: n => 'الأعضاء المعلَّمون بـ«قيد التحقق» (' + n + ') لا تزال مطابقة أبحاثهم بانتظار مراجعة القسم، وأرقامهم أولية.',
+  foot: d => 'مصادر البيانات: OpenAlex للأبحاث والاقتباسات، SCImago لتصنيف المجلات، Google Patents لبراءات الاختراع. آخر تحديث للبيانات: ' + d + '.',
+  dept:'أعضاء القسم', rankOf: r => 'أعضاء مرتبة ' + r, showing:'تعرض: ',
+  lead: (w, n, y1, y2, c, q) => 'نشر ' + w + ' ' + n + ' بحثًا بين ' + y1 + ' و ' + y2 + '، حصدت ' + c + ' اقتباسًا، و' + q + '٪ منها في مجلات Q1 و Q2.',
+  total:'الإجمالي: ', other:'غيرها', papersN: n => n + ' بحثًا', citesN: n => n + ' اقتباسًا', patN: n => n + ' براءة اختراع',
+  hlGrowth: (a, b) => 'نمو عدد الأبحاث من ' + a + ' (2016–2020) إلى ' + b + ' (2021–2025)', hlShare:'نسبة أبحاث Q1 و Q2 بين الفترتين نفسيهما', hlPeak: y => 'أعلى إنتاج سنوي، في عام ' + y,
+  pre: (n, who, list) => 'إضافة إلى ' + n + ' براءات سابقة قبل 2016 (' + who + '): ' + list, sep:'، ', pct:'٪'},
+ en: {title:'Research Excellence · Department of Chemistry · Najran University', org:'Najran University · College of Science and Arts · Department of Chemistry', h1a:'Research Excellence', h1b:'Department of Chemistry', lang:'العربية',
+  kPapers:'Publications', kCites:'Citations', kQ12:'In Q1 and Q2 journals', kH:'h-index', kPat:'Patents', kRes:'Publishing researchers',
+  fMember:'Member', fRank:'Rank', fFrom:'From', fTo:'To', reset:'Reset', allM:'All department members', allR:'All ranks',
+  s1:'Research output growth', s1p:'Hover over the bars for details', c1:'Publications per year by journal quartile', lgOther:'Q3, Q4 and unranked',
+  c2:'Publications by journal quartile', c2p:'Quartile from SCImago (the journal\'s best quartile).', c3:'Citations by publication year', c3p:'Recent papers have not yet gathered their citations.',
+  s2:'Patents', s2p:'Patents held by department members', pAll:'Patents 2016–2026', pGr:'Granted', pPe:'Published applications', pInv:'Inventor members',
+  c4:'Patents per member', c5:'Patent list', tNo:'Patent number', tTitle:'Invention', tYear:'Year', tStatus:'Status', granted:'Granted', pending:'Application',
+  s3:'Output by researcher', s3p:'Click a member\'s name to show only their indicators', lgQ12:'In Q1 and Q2 journals', lgRest:'Other publications',
+  s4:'Faculty indicators', s4p:'Click a column heading to sort', hName:'Member', hRank:'Rank', hPubs:'Publications', hCites:'Citations', hPat:'Patents', hShare:'Q1+Q2 share',
+  c6:'Most frequent journals', c7:'Most cited publications', hJ:'Journal', hQ:'Quartile', hPaper:'Title', unq:'Unranked', verify:'Under review', vtip:'Publication matching under review',
+  vnote: n => 'Members marked "Under review" (' + n + ') are still awaiting the department\'s confirmation of their publication matching; their figures are provisional.',
+  foot: d => 'Data sources: OpenAlex for publications and citations, SCImago for journal quartiles, Google Patents for patents. Data last updated: ' + d + '.',
+  dept:'department members', rankOf: r => 'members ranked ' + r, showing:'Showing: ',
+  lead: (w, n, y1, y2, c, q) => 'Between ' + y1 + ' and ' + y2 + ', ' + w + ' published ' + n + ' papers, which have gathered ' + c + ' citations; ' + q + '% appeared in Q1 and Q2 journals.',
+  total:'Total: ', other:'Other', papersN: n => n + ' papers', citesN: n => n + ' citations', patN: n => n + (n == 1 ? ' patent' : ' patents'),
+  hlGrowth: (a, b) => 'Growth in publications from ' + a + ' (2016–2020) to ' + b + ' (2021–2025)', hlShare:'Share of Q1 and Q2 papers across the same two periods', hlPeak: y => 'Highest annual output, in ' + y,
+  pre: (n, who, list) => 'Plus ' + n + ' earlier patents before 2016 (' + who + '): ' + list, sep:', ', pct:'%'}
+};
+const RANKS = ['أستاذ','أستاذ مشارك','أستاذ مساعد','محاضر','معيد'];
+const RANK_EN = {'أستاذ':'Professor','أستاذ مشارك':'Associate Professor','أستاذ مساعد':'Assistant Professor','محاضر':'Lecturer','معيد':'Teaching Assistant'};
 const C = {Q1:'#2BAE66', Q2:'#2D7DD2', Q3:'#F28C28', Q4:'#E6436D', 'غير مصنف':'#B8C0CC'};
-const fmt = d3.format(','), RANKS = ['أستاذ','أستاذ مشارك','أستاذ مساعد','محاضر','معيد'];
+const fmt = d3.format(',');
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('chemLang') || 'ar';
+if (!T[LANG]) LANG = 'ar';
+const L = k => T[LANG][k], rtl = () => LANG === 'ar';
+let EN = {};
+const nm = n => LANG === 'en' ? (EN[n] || n) : n;
+const rk = r => LANG === 'en' ? (RANK_EN[r] || r) : r;
+const ql = q => q === 'غير مصنف' ? L('unq') : q;
 const tip = document.getElementById('tip');
-const showTip = (ev, lines) => { tip.replaceChildren(...lines.map(l => { const d = document.createElement('div'); d.textContent = l; return d; })); tip.style.opacity = 1; const x = ev.pageX + 14, w = tip.offsetWidth; tip.style.left = (x + w > innerWidth ? ev.pageX - w - 14 : x) + 'px'; tip.style.top = (ev.pageY + 14) + 'px'; };
+const showTip = (ev, lines) => { tip.dir = rtl() ? 'rtl' : 'ltr'; tip.replaceChildren(...lines.map(l => { const d = document.createElement('div'); d.textContent = l; return d; })); tip.style.opacity = 1; const x = ev.pageX + 14, w = tip.offsetWidth; tip.style.left = (x + w > innerWidth ? ev.pageX - w - 14 : x) + 'px'; tip.style.top = (ev.pageY + 14) + 'px'; };
 const hideTip = () => tip.style.opacity = 0;
 const hidx = c => { c = c.slice().sort((a, b) => b - a); let h = 0; c.forEach((v, i) => { if (v >= i + 1) h = i + 1; }); return h; };
 let D, S = {m: '', r: '', y1: 2016, y2: 2026}, sortKey = 'pubs', sortDir = -1;
 
-fetch('data.json').then(r => r.json()).then(d => { D = d; init(); render(true); });
+fetch('data.json').then(r => r.json()).then(d => { D = d; D.members.forEach(m => EN[m.name] = m.en || m.name); init(); applyLang(); render(true); });
+
+function fillSelects() {
+  const fm = document.getElementById('fm'), fr = document.getElementById('fr');
+  fm.replaceChildren(new Option(L('allM'), ''));
+  D.members.filter(m => m.pubs).sort((a, b) => b.pubs - a.pubs).forEach(m => fm.add(new Option(nm(m.name), m.name)));
+  fr.replaceChildren(new Option(L('allR'), ''));
+  RANKS.forEach(r => fr.add(new Option(rk(r), r)));
+  fm.value = S.m; fr.value = S.r;
+}
+
+function applyLang() {
+  document.documentElement.lang = LANG; document.documentElement.dir = rtl() ? 'rtl' : 'ltr';
+  document.title = L('title');
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = L(el.dataset.t));
+  document.getElementById('lang').textContent = L('lang');
+  fillSelects();
+  const vv = D.members.filter(m => m.verify).map(m => nm(m.name));
+  document.getElementById('vnote').textContent = vv.length ? L('vnote')(vv.join(L('sep'))) : '';
+  document.getElementById('foot').textContent = L('foot')(D.updated);
+}
 
 function init() {
-  const fm = document.getElementById('fm'), fr = document.getElementById('fr');
-  D.members.filter(m => m.pubs).sort((a, b) => b.pubs - a.pubs).forEach(m => fm.add(new Option(m.name, m.name)));
-  RANKS.forEach(r => fr.add(new Option(r, r)));
   for (const id of ['fy1', 'fy2']) { const s = document.getElementById(id); for (let y = 2016; y <= 2026; y++) s.add(new Option(y, y)); }
   document.getElementById('fy1').value = 2016; document.getElementById('fy2').value = 2026;
+  const fm = document.getElementById('fm'), fr = document.getElementById('fr');
   fm.onchange = () => { S.m = fm.value; render(); };
   fr.onchange = () => { S.r = fr.value; render(); };
   document.getElementById('fy1').onchange = e => { S.y1 = +e.target.value; render(); };
   document.getElementById('fy2').onchange = e => { S.y2 = +e.target.value; render(); };
   document.getElementById('reset').onclick = () => { S = {m: '', r: '', y1: 2016, y2: 2026}; fm.value = ''; fr.value = ''; document.getElementById('fy1').value = 2016; document.getElementById('fy2').value = 2026; render(); };
+  document.getElementById('lang').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; localStorage.setItem('chemLang', LANG); const u = new URL(location); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); d3.selectAll('.chart svg').remove(); applyLang(); render(); };
   document.querySelectorAll('#mtab th').forEach(th => th.onclick = () => { const k = th.dataset.s; sortDir = sortKey === k ? -sortDir : -1; sortKey = k; render(); });
-  const vv = D.members.filter(m => m.verify).map(m => m.name);
-  if (vv.length) document.getElementById('vnote').textContent = 'الأعضاء المعلَّمون بـ«قيد التحقق» (' + vv.join('، ') + ') لا تزال مطابقة أبحاثهم بانتظار مراجعة القسم، وأرقامهم أولية.';
-  document.getElementById('foot').textContent += ' آخر تحديث للبيانات: ' + D.updated + '.';
 }
 
 function selMembers() { return D.members.filter(m => (!S.m || m.name === S.m) && (!S.r || m.rank === S.r)).map(m => m.name); }
@@ -201,30 +268,32 @@ function render(first) {
   document.querySelectorAll('[data-k]').forEach(el => {
     const to = K[el.dataset.k], from = +(el.dataset.cur || 0), pct = el.dataset.f === 'pct';
     el.dataset.cur = to;
-    const f = v => pct ? d3.format('.1f')(v) + '٪' : fmt(Math.round(v));
+    const f = v => pct ? d3.format('.1f')(v) + L('pct') : fmt(Math.round(v));
     if (!motion) { el.textContent = f(to); return; }
     d3.select(el).transition().duration(first ? 1600 : 700).ease(d3.easeCubicOut).tween('t', () => { const i = d3.interpolateNumber(from, to); return t => el.textContent = f(i(t)); });
   });
-  const who = S.m || S.r || 'أعضاء القسم';
-  document.getElementById('ftag').textContent = (S.m || S.r || S.y1 !== 2016 || S.y2 !== 2026) ? 'تعرض: ' + who + ' · ' + S.y1 + '–' + S.y2 : '';
-  document.getElementById('lead').textContent = 'نشر ' + (S.m ? S.m : (S.r ? 'أعضاء مرتبة ' + S.r : 'أعضاء القسم')) + ' ' + fmt(K.papers) + ' بحثًا بين ' + S.y1 + ' و' + S.y2 + '، حصدت ' + fmt(K.cites) + ' اقتباسًا، و' + d3.format('.0f')(K.q12) + '٪ منها في مجلات Q1 وQ2.';
+  const who = S.m ? nm(S.m) : (S.r ? L('rankOf')(rk(S.r)) : L('dept'));
+  document.getElementById('ftag').textContent = (S.m || S.r || S.y1 !== 2016 || S.y2 !== 2026) ? L('showing') + who + ' · ' + S.y1 + '–' + S.y2 : '';
+  document.getElementById('lead').textContent = L('lead')(who, fmt(K.papers), S.y1, S.y2, fmt(K.cites), d3.format('.0f')(K.q12));
   drawYears(papers); drawDonut(q, papers.length); drawCites(papers); drawHighlights(papers);
   drawInv(pats, names); drawPatTable(pats); drawMembers(papers, names); drawMemberTable(papers, pats, names); drawJournals(papers); drawTop(papers);
 }
 
-function years() { return d3.range(S.y1, S.y2 + 1); }
+// Years run right-to-left in Arabic, left-to-right in English.
+function years() { const y = d3.range(S.y1, S.y2 + 1); return rtl() ? y.reverse() : y; }
 
 function drawYears(papers) {
-  const el = document.getElementById('years'), W = el.clientWidth, H = 300, m = {t: 26, r: 40, b: 28, l: 6};
-  const ys = years().reverse(), rows = ys.map(y => { const p = papers.filter(x => x.y === y); return {y, q1: p.filter(x => x.q === 'Q1').length, q2: p.filter(x => x.q === 'Q2').length, other: p.filter(x => x.q !== 'Q1' && x.q !== 'Q2').length, n: p.length}; });
+  const el = document.getElementById('years'), W = el.clientWidth, H = 300, R = rtl();
+  const m = R ? {t: 26, r: 40, b: 28, l: 6} : {t: 26, r: 6, b: 28, l: 40};
+  const ys = years(), rows = ys.map(y => { const p = papers.filter(x => x.y === y); return {y, q1: p.filter(x => x.q === 'Q1').length, q2: p.filter(x => x.q === 'Q2').length, other: p.filter(x => x.q !== 'Q1' && x.q !== 'Q2').length, n: p.length}; });
   const x = d3.scaleBand().domain(ys).range([m.l, W - m.r]).padding(.28), y = d3.scaleLinear().domain([0, d3.max(rows, r => r.n) * 1.12 || 1]).nice().range([H - m.b, m.t]);
   const svg = d3.select(el).selectAll('svg').data([1]).join('svg').attr('width', W).attr('height', H);
   svg.selectAll('.g').data(y.ticks(5)).join('line').attr('class', 'g').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', '#EEF1F6');
-  svg.selectAll('.yt').data(y.ticks(5)).join('text').attr('class', 'yt').attr('x', W - m.r + 8).attr('y', y).attr('dy', '.32em').attr('font-size', 11).attr('fill', '#98A2B3').text(d => d);
+  svg.selectAll('.yt').data(y.ticks(5)).join('text').attr('class', 'yt').attr('x', R ? W - m.r + 8 : m.l - 8).attr('text-anchor', R ? 'start' : 'end').attr('y', y).attr('dy', '.32em').attr('font-size', 11).attr('fill', '#98A2B3').text(d => d);
   const st = d3.stack().keys(['q1', 'q2', 'other'])(rows), cc = {q1: '#2BAE66', q2: '#2D7DD2', other: '#C9D3E0'};
   svg.selectAll('.layer').data(st).join('g').attr('class', 'layer').attr('fill', s => cc[s.key]).selectAll('rect').data(s => s, d => d.data.y).join(
     e => e.append('rect').attr('x', d => x(d.data.y)).attr('width', x.bandwidth()).attr('y', H - m.b).attr('height', 0), u => u, ex => ex.remove())
-    .on('mousemove', (ev, d) => showTip(ev, [String(d.data.y), 'الإجمالي: ' + d.data.n, 'Q1: ' + d.data.q1 + ' · Q2: ' + d.data.q2 + ' · غيرها: ' + d.data.other])).on('mouseleave', hideTip)
+    .on('mousemove', (ev, d) => showTip(ev, [String(d.data.y), L('total') + d.data.n, 'Q1: ' + d.data.q1 + ' · Q2: ' + d.data.q2 + ' · ' + L('other') + ': ' + d.data.other])).on('mouseleave', hideTip)
     .transition().duration(motion ? 800 : 0).delay((d, i) => motion ? i * 40 : 0).attr('x', d => x(d.data.y)).attr('width', x.bandwidth()).attr('y', d => y(d[1])).attr('height', d => y(d[0]) - y(d[1]));
   svg.selectAll('.vl').data(rows, r => r.y).join('text').attr('class', 'vl').attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 700).attr('fill', '#0B2545')
     .attr('x', r => x(r.y) + x.bandwidth() / 2).text(r => r.n || '').transition().duration(motion ? 800 : 0).attr('y', r => y(r.n) - 6);
@@ -232,35 +301,38 @@ function drawYears(papers) {
 }
 
 function drawDonut(q, tot) {
-  const el = document.getElementById('donut'), W = el.clientWidth, H = 260, R = Math.min(105, W / 4);
+  const el = document.getElementById('donut'), W = el.clientWidth, H = 260, Rd = Math.min(105, W / 4), R = rtl();
   const data = ['Q1', 'Q2', 'Q3', 'Q4', 'غير مصنف'].map(k => ({k, v: q.get(k) || 0}));
   const svg = d3.select(el).selectAll('svg').data([1]).join('svg').attr('width', W).attr('height', H);
-  const g = svg.selectAll('g.d').data([1]).join('g').attr('class', 'd').attr('transform', `translate(${W - R - 10},${H / 2})`);
-  const arc = d3.arc().innerRadius(R * .6).outerRadius(R).padAngle(.012), pie = d3.pie().sort(null).value(d => d.v);
-  g.selectAll('path').data(pie(data), d => d.data.k).join(e => e.append('path').each(function (d) { this._c = {startAngle: 0, endAngle: 0}; }))
-    .attr('fill', d => C[d.data.k]).on('mousemove', (ev, d) => showTip(ev, [d.data.k, d.data.v + ' بحثًا', d3.format('.1%')(tot ? d.data.v / tot : 0)])).on('mouseleave', hideTip)
+  const g = svg.selectAll('g.d').data([1]).join('g').attr('class', 'd').attr('transform', `translate(${R ? W - Rd - 10 : Rd + 10},${H / 2})`);
+  const arc = d3.arc().innerRadius(Rd * .6).outerRadius(Rd).padAngle(.012), pie = d3.pie().sort(null).value(d => d.v);
+  g.selectAll('path').data(pie(data), d => d.data.k).join(e => e.append('path').each(function () { this._c = {startAngle: 0, endAngle: 0}; }))
+    .attr('fill', d => C[d.data.k]).on('mousemove', (ev, d) => showTip(ev, [ql(d.data.k), L('papersN')(d.data.v), d3.format('.1%')(tot ? d.data.v / tot : 0)])).on('mouseleave', hideTip)
     .transition().duration(motion ? 900 : 0).attrTween('d', function (d) { const i = d3.interpolate(this._c, d); this._c = i(1); return t => arc(i(t)); });
   g.selectAll('text.c1').data([tot]).join('text').attr('class', 'c1').attr('text-anchor', 'middle').attr('y', 4).attr('font-size', 26).attr('font-weight', 800).attr('fill', '#0B2545').text(fmt(tot));
-  g.selectAll('text.c2').data([1]).join('text').attr('class', 'c2').attr('text-anchor', 'middle').attr('y', 26).attr('font-size', 12).attr('fill', '#667085').text('بحثًا');
-  const lg = svg.selectAll('g.lg').data([1]).join('g').attr('class', 'lg').attr('transform', `translate(${W - 2 * R - 40},${H / 2 - 72})`);
-  const it = lg.selectAll('g').data(data, d => d.k).join(e => { const gg = e.append('g'); gg.append('rect').attr('width', 12).attr('height', 12).attr('rx', 3).attr('x', -12); gg.append('text').attr('class', 'a').attr('x', -18).attr('y', 10).attr('text-anchor', 'end').attr('font-size', 12.5); gg.append('text').attr('class', 'b').attr('x', -95).attr('y', 10).attr('text-anchor', 'end').attr('font-size', 12.5).attr('font-weight', 700); return gg; });
-  it.attr('transform', (d, i) => `translate(0,${i * 30})`); it.select('rect').attr('fill', d => C[d.k]); it.select('.a').text(d => d.k);
-  it.select('.b').text(d => d.v + ' (' + d3.format('.0%')(tot ? d.v / tot : 0) + ')');
+  g.selectAll('text.c2').data([1]).join('text').attr('class', 'c2').attr('text-anchor', 'middle').attr('y', 26).attr('font-size', 12).attr('fill', '#667085').text(L('kPapers'));
+  const lx = R ? W - 2 * Rd - 40 : 2 * Rd + 40, s = R ? -1 : 1, an = R ? 'end' : 'start';
+  const lg = svg.selectAll('g.lg').data([1]).join('g').attr('class', 'lg').attr('transform', `translate(${lx},${H / 2 - 72})`);
+  const it = lg.selectAll('g').data(data, d => d.k).join(e => { const gg = e.append('g'); gg.append('rect').attr('width', 12).attr('height', 12).attr('rx', 3); gg.append('text').attr('class', 'a').attr('y', 10).attr('font-size', 12.5); gg.append('text').attr('class', 'b').attr('y', 10).attr('font-size', 12.5).attr('font-weight', 700); return gg; });
+  it.attr('transform', (d, i) => `translate(0,${i * 30})`); it.select('rect').attr('x', R ? -12 : 0).attr('fill', d => C[d.k]);
+  it.select('.a').attr('x', s * 18).attr('text-anchor', an).text(d => ql(d.k));
+  it.select('.b').attr('x', s * 100).attr('text-anchor', an).text(d => d.v + ' (' + d3.format('.0%')(tot ? d.v / tot : 0) + ')');
 }
 
 function drawCites(papers) {
-  const el = document.getElementById('cites'), W = el.clientWidth, H = 260, m = {t: 28, r: 44, b: 28, l: 24};
-  const ys = years().reverse(), rows = ys.map(y => ({y, c: d3.sum(papers.filter(p => p.y === y), p => p.c)}));
+  const el = document.getElementById('cites'), W = el.clientWidth, H = 260, R = rtl();
+  const m = R ? {t: 28, r: 44, b: 28, l: 24} : {t: 28, r: 24, b: 28, l: 44};
+  const ys = years(), rows = ys.map(y => ({y, c: d3.sum(papers.filter(p => p.y === y), p => p.c)}));
   const x = d3.scalePoint().domain(ys).range([m.l, W - m.r]), y = d3.scaleLinear().domain([0, d3.max(rows, r => r.c) * 1.15 || 1]).nice().range([H - m.b, m.t]);
   const svg = d3.select(el).selectAll('svg').data([1]).join('svg').attr('width', W).attr('height', H);
-  const defs = svg.selectAll('defs').data([1]).join(e => { const d = e.append('defs'); const g = d.append('linearGradient').attr('id', 'ga').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1); g.append('stop').attr('offset', 0).attr('stop-color', '#6C4AB6').attr('stop-opacity', .45); g.append('stop').attr('offset', 1).attr('stop-color', '#6C4AB6').attr('stop-opacity', .03); return d; });
+  svg.selectAll('defs').data([1]).join(e => { const d = e.append('defs'); const g = d.append('linearGradient').attr('id', 'ga').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1); g.append('stop').attr('offset', 0).attr('stop-color', '#6C4AB6').attr('stop-opacity', .45); g.append('stop').attr('offset', 1).attr('stop-color', '#6C4AB6').attr('stop-opacity', .03); return d; });
   svg.selectAll('.g').data(y.ticks(4)).join('line').attr('class', 'g').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', '#EEF1F6');
-  svg.selectAll('.yt').data(y.ticks(4)).join('text').attr('class', 'yt').attr('x', W - m.r + 8).attr('y', y).attr('dy', '.32em').attr('font-size', 11).attr('fill', '#98A2B3').text(fmt);
+  svg.selectAll('.yt').data(y.ticks(4)).join('text').attr('class', 'yt').attr('x', R ? W - m.r + 8 : m.l - 8).attr('text-anchor', R ? 'start' : 'end').attr('y', y).attr('dy', '.32em').attr('font-size', 11).attr('fill', '#98A2B3').text(fmt);
   const area = d3.area().x(d => x(d.y)).y0(H - m.b).y1(d => y(d.c)), line = d3.line().x(d => x(d.y)).y(d => y(d.c));
   svg.selectAll('path.a').data([rows]).join('path').attr('class', 'a').attr('fill', 'url(#ga)').transition().duration(motion ? 800 : 0).attr('d', area);
   svg.selectAll('path.l').data([rows]).join('path').attr('class', 'l').attr('fill', 'none').attr('stroke', '#6C4AB6').attr('stroke-width', 2.5).transition().duration(motion ? 800 : 0).attr('d', line);
   svg.selectAll('circle').data(rows, r => r.y).join('circle').attr('r', 5).attr('fill', '#fff').attr('stroke', '#6C4AB6').attr('stroke-width', 2.2)
-    .on('mousemove', (ev, d) => showTip(ev, [String(d.y), fmt(d.c) + ' اقتباسًا'])).on('mouseleave', hideTip).transition().duration(motion ? 800 : 0).attr('cx', d => x(d.y)).attr('cy', d => y(d.c));
+    .on('mousemove', (ev, d) => showTip(ev, [String(d.y), L('citesN')(fmt(d.c))])).on('mouseleave', hideTip).transition().duration(motion ? 800 : 0).attr('cx', d => x(d.y)).attr('cy', d => y(d.c));
   svg.selectAll('.xl').data(rows, r => r.y).join('text').attr('class', 'xl').attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#667085').attr('x', r => x(r.y)).attr('y', H - 8).text(r => W < 520 ? "'" + String(r.y).slice(2) : r.y);
 }
 
@@ -268,36 +340,40 @@ function drawHighlights(papers) {
   const a = papers.filter(p => p.y <= 2020), b = papers.filter(p => p.y >= 2021 && p.y <= 2025);
   const sh = s => s.length ? Math.round(100 * s.filter(p => p.q === 'Q1' || p.q === 'Q2').length / s.length) : 0;
   const byY = d3.rollups(papers, v => v.length, p => p.y).sort((x, y) => y[1] - x[1])[0] || ['—', 0];
-  const g = a.length ? Math.round(100 * (b.length / a.length - 1)) : 0;
-  const items = [['var(--teal)', (g >= 0 ? '+' : '') + g + '٪', 'نمو عدد الأبحاث من ' + a.length + ' (2016–2020) إلى ' + b.length + ' (2021–2025)'],
-    ['var(--green)', sh(a) + '٪ ← ' + sh(b) + '٪', 'نسبة أبحاث Q1 وQ2 بين الفترتين نفسيهما'],
-    ['var(--purple)', String(byY[1]), 'أعلى إنتاج سنوي، في عام ' + byY[0]]];
+  const g = a.length ? Math.round(100 * (b.length / a.length - 1)) : 0, P = L('pct');
+  const items = [['var(--teal)', (g >= 0 ? '+' : '') + g + P, L('hlGrowth')(a.length, b.length)],
+    ['var(--green)', sh(a) + P + ' → ' + sh(b) + P, L('hlShare')],
+    ['var(--purple)', String(byY[1]), L('hlPeak')(byY[0])]];
   const box = document.getElementById('hl'); box.replaceChildren();
-  items.forEach(([c, v, t]) => { const d = document.createElement('div'); d.style.setProperty('--c', c); const bb = document.createElement('b'); bb.textContent = v; bb.style.direction = 'ltr'; bb.style.textAlign = 'right'; const s = document.createElement('span'); s.textContent = t; d.append(bb, s); box.appendChild(d); });
+  items.forEach(([c, v, t]) => { const d = document.createElement('div'); d.style.setProperty('--c', c); const bb = document.createElement('b'); bb.textContent = v; bb.dir = 'ltr'; bb.style.textAlign = rtl() ? 'right' : 'left'; const s = document.createElement('span'); s.textContent = t; d.append(bb, s); box.appendChild(d); });
 }
 
+// Horizontal bars: label on the reading-start side, bars grow toward the reading end.
 function hbars(el, rows, opt) {
-  const W = el.clientWidth, bh = opt.bh || 24, H = rows.length * bh + 8, lw = Math.min(230, W * .42);
+  const W = el.clientWidth, bh = opt.bh || 24, H = rows.length * bh + 8, lw = Math.min(230, W * .42), R = rtl();
   const x = d3.scaleLinear().domain([0, d3.max(rows, r => r.v) || 1]).range([0, W - lw - 44]);
+  const bx = w => R ? W - lw - w : lw, vx = w => R ? W - lw - w - 6 : lw + w + 6;
   const svg = d3.select(el).selectAll('svg').data([1]).join('svg').attr('width', W).attr('height', H);
   const g = svg.selectAll('g.r').data(rows, r => r.k).join(e => { const gg = e.append('g').attr('class', 'r'); gg.append('text').attr('class', 'n'); gg.append('rect').attr('class', 'all'); gg.append('rect').attr('class', 'part'); gg.append('text').attr('class', 'v'); gg.append('rect').attr('class', 'hit'); return gg; });
   g.attr('transform', (r, i) => `translate(0,${i * bh + 4})`).classed('clickable', !!opt.click);
-  g.select('.n').attr('x', W).attr('y', bh / 2).attr('dy', '.35em').attr('text-anchor', 'end').attr('font-size', 12).attr('fill', r => r.sel ? '#13A89E' : '#1d2433').attr('font-weight', r => r.sel ? 800 : 400).text(r => r.k);
-  g.select('.all').attr('y', 4).attr('height', bh - 8).attr('rx', 4).attr('fill', opt.base || '#C9D3E0').transition().duration(motion ? 700 : 0).attr('x', r => W - lw - Math.max(2, x(r.v))).attr('width', r => Math.max(2, x(r.v)));
-  g.select('.part').attr('y', 4).attr('height', bh - 8).attr('rx', 4).attr('fill', (r, i) => r.color || '#2BAE66').transition().duration(motion ? 700 : 0).attr('x', r => W - lw - x(r.p)).attr('width', r => x(r.p));
-  g.select('.v').attr('y', bh / 2).attr('dy', '.35em').attr('text-anchor', 'end').attr('font-size', 12).attr('font-weight', 700).attr('fill', '#0B2545').text(r => r.v).transition().duration(motion ? 700 : 0).attr('x', r => W - lw - Math.max(2, x(r.v)) - 6);
+  g.select('.n').attr('x', R ? W : lw - 8).attr('y', bh / 2).attr('dy', '.35em').attr('text-anchor', 'end').attr('font-size', 12).attr('fill', r => r.sel ? '#13A89E' : '#1d2433').attr('font-weight', r => r.sel ? 800 : 400).text(r => r.label);
+  g.select('.all').attr('y', 4).attr('height', bh - 8).attr('rx', 4).attr('fill', opt.base || '#C9D3E0').transition().duration(motion ? 700 : 0).attr('x', r => bx(Math.max(2, x(r.v)))).attr('width', r => Math.max(2, x(r.v)));
+  g.select('.part').attr('y', 4).attr('height', bh - 8).attr('rx', 4).attr('fill', r => r.color || '#2BAE66').transition().duration(motion ? 700 : 0).attr('x', r => bx(x(r.p))).attr('width', r => x(r.p));
+  g.select('.v').attr('y', bh / 2).attr('dy', '.35em').attr('text-anchor', R ? 'end' : 'start').attr('font-size', 12).attr('font-weight', 700).attr('fill', '#0B2545').text(r => r.v).transition().duration(motion ? 700 : 0).attr('x', r => vx(Math.max(2, x(r.v))));
   g.select('.hit').attr('width', W).attr('height', bh).attr('fill', 'transparent').on('mousemove', (ev, r) => showTip(ev, r.tip)).on('mouseleave', hideTip).on('click', (ev, r) => opt.click && opt.click(r));
 }
 
+function focusMember(name) { S.m = S.m === name ? '' : name; document.getElementById('fm').value = S.m; render(); window.scrollTo({top: 0, behavior: motion ? 'smooth' : 'auto'}); }
+
 function drawMembers(papers, names) {
-  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q12 = p.filter(x => x.q === 'Q1' || x.q === 'Q2').length; return {k: m.name, v: p.length, p: q12, sel: S.m === m.name, tip: [m.name + ' · ' + m.rank, p.length + ' بحثًا · ' + fmt(d3.sum(p, x => x.c)) + ' اقتباسًا', 'Q1+Q2: ' + q12].concat(m.verify ? ['مطابقة الأبحاث قيد التحقق'] : [])}; }).filter(r => r.v).sort((a, b) => b.v - a.v);
-  hbars(document.getElementById('members'), rows, {bh: 26, click: r => { S.m = S.m === r.k ? '' : r.k; document.getElementById('fm').value = S.m; render(); window.scrollTo({top: 0, behavior: motion ? 'smooth' : 'auto'}); }});
+  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q12 = p.filter(x => x.q === 'Q1' || x.q === 'Q2').length; return {k: m.name, label: nm(m.name), v: p.length, p: q12, sel: S.m === m.name, tip: [nm(m.name) + ' · ' + rk(m.rank), L('papersN')(p.length) + ' · ' + L('citesN')(fmt(d3.sum(p, x => x.c))), 'Q1+Q2: ' + q12].concat(m.verify ? [L('vtip')] : [])}; }).filter(r => r.v).sort((a, b) => b.v - a.v);
+  hbars(document.getElementById('members'), rows, {bh: 26, click: r => focusMember(r.k)});
 }
 
 function drawInv(pats, names) {
   const cnt = d3.rollups(pats.flatMap(p => p.members).filter(n => names.has(n)), v => v.length, d => d).sort((a, b) => b[1] - a[1]);
   const cols = ['#E9A800', '#F28C28', '#E6436D', '#6C4AB6', '#2D7DD2', '#13A89E', '#2BAE66'];
-  hbars(document.getElementById('inv'), cnt.map(([k, v], i) => ({k, v, p: v, color: cols[i % cols.length], tip: [k, v + ' براءة اختراع']})), {bh: 28, base: '#eee'});
+  hbars(document.getElementById('inv'), cnt.map(([k, v], i) => ({k, label: nm(k), v, p: v, color: cols[i % cols.length], tip: [nm(k), L('patN')(v)]})), {bh: 28, base: '#eee'});
 }
 
 function cell(tr, v, cls) { const c = tr.insertCell(); if (cls) c.className = cls; if (v instanceof Node) c.appendChild(v); else c.textContent = v; return c; }
@@ -306,17 +382,19 @@ function link(href, t) { const a = document.createElement('a'); a.href = href; a
 
 function drawPatTable(pats) {
   const tb = document.getElementById('pt'); tb.replaceChildren();
-  pats.slice().sort((a, b) => b.year - a.year).forEach(p => { const tr = tb.insertRow(); cell(tr, link('https://patents.google.com/patent/' + encodeURIComponent(p.number), p.number), 'en'); const t = cell(tr, p.title, 'en'); t.title = p.members.join('، '); cell(tr, p.year, 'n'); cell(tr, pill(p.status === 'ممنوحة' ? 'g' : 'p', p.status), 'n'); });
+  pats.slice().sort((a, b) => b.year - a.year).forEach(p => { const tr = tb.insertRow(); cell(tr, link('https://patents.google.com/patent/' + encodeURIComponent(p.number), p.number), 'en'); const t = cell(tr, p.title, 'en'); t.title = p.members.map(nm).join(L('sep')); cell(tr, p.year, 'n'); const g = p.status === 'ممنوحة'; cell(tr, pill(g ? 'g' : 'p', L(g ? 'granted' : 'pending')), 'n'); });
   const names = new Set(selMembers()), pre = D.patents_pre.filter(p => p.members.some(n => names.has(n)));
-  document.getElementById('pre').textContent = pre.length ? 'إضافة إلى ' + pre.length + ' براءات سابقة قبل 2016 (' + [...new Set(pre.flatMap(p => p.members))].join('، ') + '): ' + pre.map(p => p.number).join('، ') : '';
+  document.getElementById('pre').textContent = pre.length ? L('pre')(pre.length, [...new Set(pre.flatMap(p => p.members))].map(nm).join(L('sep')), pre.map(p => p.number).join(L('sep'))) : '';
 }
 
 function drawMemberTable(papers, pats, names) {
-  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q1 = p.filter(x => x.q === 'Q1').length, q2 = p.filter(x => x.q === 'Q2').length; return {verify: m.verify, name: m.name, rank: m.rank, pubs: p.length, cites: d3.sum(p, x => x.c), h: hidx(p.map(x => x.c)), q1, q2, patents: pats.filter(x => x.members.includes(m.name)).length, share: p.length ? (q1 + q2) / p.length : 0}; }).filter(r => r.pubs || r.patents);
-  rows.sort((a, b) => (typeof a[sortKey] === 'string' ? a[sortKey].localeCompare(b[sortKey], 'ar') : a[sortKey] - b[sortKey]) * sortDir);
+  const rows = D.members.filter(m => names.has(m.name)).map(m => { const p = papers.filter(x => x.m.includes(m.name)); const q1 = p.filter(x => x.q === 'Q1').length, q2 = p.filter(x => x.q === 'Q2').length; return {key: m.name, verify: m.verify, name: nm(m.name), rank: m.rank, rankIdx: RANKS.indexOf(m.rank), pubs: p.length, cites: d3.sum(p, x => x.c), h: hidx(p.map(x => x.c)), q1, q2, patents: pats.filter(x => x.members.includes(m.name)).length, share: p.length ? (q1 + q2) / p.length : 0}; }).filter(r => r.pubs || r.patents);
+  const sk = sortKey === 'rank' ? 'rankIdx' : sortKey;
+  rows.sort((a, b) => (typeof a[sk] === 'string' ? a[sk].localeCompare(b[sk], LANG) : a[sk] - b[sk]) * (sk === 'rankIdx' ? -sortDir : sortDir));
   const tb = document.getElementById('mt'); tb.replaceChildren();
-  rows.forEach(r => { const tr = tb.insertRow(); tr.className = 'clickable'; tr.onclick = () => { S.m = r.name; document.getElementById('fm').value = r.name; render(); window.scrollTo({top: 0, behavior: motion ? 'smooth' : 'auto'}); };
-    const nc = cell(tr, r.name); if (r.verify) { const v = document.createElement('span'); v.className = 'vb'; v.textContent = 'قيد التحقق'; nc.appendChild(v); } const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = r.rank; cell(tr, rk);
+  rows.forEach(r => { const tr = tb.insertRow(); tr.className = 'clickable'; tr.onclick = () => { S.m = ''; focusMember(r.key); };
+    const nc = cell(tr, r.name); if (r.verify) { const v = document.createElement('span'); v.className = 'vb'; v.textContent = L('verify'); nc.appendChild(v); }
+    const rb = document.createElement('span'); rb.className = 'rk'; rb.textContent = rk(r.rank); cell(tr, rb);
     cell(tr, fmt(r.pubs), 'n'); cell(tr, fmt(r.cites), 'n'); cell(tr, r.h, 'n'); cell(tr, r.q1, 'n'); cell(tr, r.q2, 'n'); cell(tr, r.patents ? pill('', r.patents) : '—', 'n');
     if (r.patents) tr.cells[7].firstChild.style.background = '#E9A800';
     const w = document.createElement('div'); w.style.cssText = 'display:flex;align-items:center;gap:8px'; const b = document.createElement('div'); b.style.cssText = 'flex:1;background:#EEF1F6;border-radius:4px;height:8px'; const bi = document.createElement('div'); bi.className = 'bar'; bi.style.width = (r.share * 100) + '%'; b.appendChild(bi); const t = document.createElement('span'); t.textContent = d3.format('.0%')(r.share); t.style.fontSize = '12px'; w.append(b, t); cell(tr, w); });
@@ -325,12 +403,12 @@ function drawMemberTable(papers, pats, names) {
 function drawJournals(papers) {
   const j = d3.rollups(papers.filter(p => p.j), v => ({n: v.length, c: d3.sum(v, p => p.c), q: v[v.length - 1].q}), p => p.j).sort((a, b) => b[1].n - a[1].n).slice(0, 10);
   const tb = document.getElementById('jt'); tb.replaceChildren();
-  j.forEach(([name, v]) => { const tr = tb.insertRow(); cell(tr, name, 'en'); cell(tr, pill(v.q || 'na', v.q || 'غير مصنف'), 'n'); cell(tr, v.n, 'n'); cell(tr, fmt(v.c), 'n'); });
+  j.forEach(([name, v]) => { const tr = tb.insertRow(); cell(tr, name, 'en'); cell(tr, pill(v.q || 'na', v.q || L('unq')), 'n'); cell(tr, v.n, 'n'); cell(tr, fmt(v.c), 'n'); });
 }
 
 function drawTop(papers) {
   const tb = document.getElementById('tp'); tb.replaceChildren();
-  papers.slice().sort((a, b) => b.c - a.c).slice(0, 10).forEach(p => { const tr = tb.insertRow(); const t = cell(tr, p.d ? link('https://doi.org/' + p.d.split('/').map(encodeURIComponent).join('/'), p.t) : p.t, 'en'); t.title = p.j + ' — ' + p.m.join('، '); cell(tr, p.y, 'n'); cell(tr, pill(p.q || 'na', p.q || 'غير مصنف'), 'n'); cell(tr, fmt(p.c), 'n'); });
+  papers.slice().sort((a, b) => b.c - a.c).slice(0, 10).forEach(p => { const tr = tb.insertRow(); const t = cell(tr, p.d ? link('https://doi.org/' + p.d.split('/').map(encodeURIComponent).join('/'), p.t) : p.t, 'en'); t.title = p.j + ' — ' + p.m.map(nm).join(L('sep')); cell(tr, p.y, 'n'); cell(tr, pill(p.q || 'na', p.q || L('unq')), 'n'); cell(tr, fmt(p.c), 'n'); });
 }
 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => D && render(), 200); });
