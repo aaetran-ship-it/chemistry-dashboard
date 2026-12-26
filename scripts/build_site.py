@@ -7,13 +7,19 @@ Q = json.load(open(os.path.join(DATA, 'quartiles.json')))
 P = json.load(open(os.path.join(DATA, 'patents.json')))
 P0 = json.load(open(os.path.join(DATA, 'patents_pre2016.json')))
 
+import rules
+CR = json.load(open(os.path.join(DATA, 'crossref_dates.json'))) if os.path.exists(os.path.join(DATA, 'crossref_dates.json')) else {}
+QM = json.load(open(os.path.join(DATA, 'quartiles_manual.json')))
+for k, v in list(QM.items()):
+    if isinstance(v, dict) and '_same_as' in v: QM[k] = QM[v['_same_as']]
+FIRST, LAST = rules.THIS_YEAR - 10, rules.THIS_YEAR + 1  # next year: papers already placed in its issues
+
 def quart(issns, year):
     for k in issns:
         k = (k or '').replace('-', '').upper()
-        if k in Q:
-            ys = Q[k]; y = min(max(year, min(map(int, ys))), max(map(int, ys)))
-            return ys.get(str(y), '')
-    return ''
+        if k in QM:  # hand-checked yearly values: exact year only
+            return QM[k].get(str(year), '')
+    return rules.quartile(issns, year, Q)
 
 
 # Research areas, assigned from keywords in the title. A paper can sit in more than one area.
@@ -44,15 +50,23 @@ def h(c):
     c = sorted(c, reverse=True); return sum(1 for i, v in enumerate(c) if v >= i + 1)
 
 papers = {}; by_member = collections.defaultdict(set)
-for rank, name, ids in M:
+EXTRA = json.load(open(os.path.join(RAW, 'extra.json'))) if os.path.exists(os.path.join(RAW, 'extra.json')) else []
+def works_of(name, ids):
     for aid in ids:
         f = os.path.join(DATA, 'raw', f'{aid}.json')
-        if not os.path.exists(f): continue
-        for w in json.load(open(f)):
+        if os.path.exists(f): yield from json.load(open(f))
+    for w in EXTRA:  # confirmed papers that OpenAlex has not linked to the member's profile yet
+        if name in w.get('_members', []): yield w
+skipped = collections.Counter()
+for rank, name, ids in M:
+    for w in works_of(name, ids):
+            if not rules.counts(w): skipped[w.get('type')] += 1; continue
+            yr = rules.issue_year(w, CR)
+            if not yr or yr < FIRST or yr > LAST: continue
             if w['id'] not in papers:
                 src = (w.get('primary_location') or {}).get('source') or {}
-                papers[w['id']] = dict(t=w.get('title') or '', y=w['publication_year'], j=src.get('display_name') or '',
-                    q=quart([src.get('issn_l')] + (src.get('issn') or []), w['publication_year']), c=w['cited_by_count'],
+                papers[w['id']] = dict(t=w.get('title') or '', y=yr, j=src.get('display_name') or '',
+                    q=quart([src.get('issn_l')] + (src.get('issn') or []), yr), c=w['cited_by_count'],
                     d=(w.get('doi') or '').replace('https://doi.org/', ''), m=[],
                     a=[au['author'].get('display_name') or '' for au in w['authorships'][:8]], n=len(w['authorships']),
                     oa=bool((w.get('primary_location') or {}).get('is_oa')), tp=w.get('type') or '',
@@ -77,13 +91,14 @@ def en_name(name, aids):
             for au in w['authorships']:
                 if (au['author'].get('id') or '').endswith(a): c[au['author']['display_name']] += 1
     return c.most_common(1)[0][0] if c else ''
+GS = json.load(open(os.path.join(DATA, 'scholar.json')))
 members = []
 for rank, name, aids in M:
     ps = [papers[k] for k in by_member.get(name, [])]
     qc = collections.Counter(p['q'] for p in ps)
     members.append(dict(name=name, rank=rank, pubs=len(ps), cites=sum(p['c'] for p in ps), h=h([p['c'] for p in ps]),
-        q1=qc['Q1'], q2=qc['Q2'], patents=pc.get(name, 0), verify=name in VERIFY, en=en_name(name, aids)))
+        q1=qc['Q1'], q2=qc['Q2'], patents=pc.get(name, 0), verify=name in VERIFY, en=en_name(name, aids), gs=GS.get(name, '')))
 out = dict(updated=datetime.date.today().isoformat(), papers=plist, members=members, patents=P, patents_pre=P0)
 os.makedirs(SITE, exist_ok=True)
 json.dump(out, open(os.path.join(SITE, 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(plist), 'papers', len(members), 'members')
+print(len(plist), 'papers', len(members), 'members', 'skipped', dict(skipped))

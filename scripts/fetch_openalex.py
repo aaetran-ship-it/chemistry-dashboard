@@ -18,9 +18,21 @@ for rank, name, ids in M:
     for aid in ids:
         works, page = [], 1
         while True:
-            d = get(f'https://api.openalex.org/works?filter=author.id:{aid},publication_year:2016-2026&per_page=100&page={page}&select={SEL}')
+            d = get(f'https://api.openalex.org/works?filter=author.id:{aid},publication_year:2015-2027&per_page=100&page={page}&select={SEL}')
             works += d['results']
             if len(d['results']) < 100: break
             page += 1
         json.dump(works, open(os.path.join(RAW, f'{aid}.json'), 'w'))
         print(name, aid, len(works))
+
+# Works that OpenAlex has not yet linked to a member's profile, confirmed by hand
+# (affiliation and co-authors checked); listed in data/extra_works.json as {doi: [member names]}.
+EX = os.path.join(HERE, '..', 'data', 'extra_works.json')
+if os.path.exists(EX):
+    extra = []
+    for doi, names in json.load(open(EX)).items():
+        w = get(f'https://api.openalex.org/works/doi:{doi}?select={SEL}')
+        w['_members'] = names
+        extra.append(w)
+    json.dump(extra, open(os.path.join(RAW, 'extra.json'), 'w'))
+    print('extra works', len(extra))

@@ -1,0 +1,5 @@
+{
+  "_note": "Yearly SCImago quartiles for journals missing from the newest SCImago file (left Scopus). Source: scimagojr.com journal page, checked by hand. A year not listed gets no quartile.",
+  "18785352": {"_journal": "Arabian Journal of Chemistry", "_source": "SCImago (sourceid 19700188317), discontinued in Scopus as of 2024", "2017": "Q2", "2018": "Q2", "2019": "Q1", "2020": "Q1", "2021": "Q1", "2022": "Q1", "2023": "Q1", "2024": "Q1"},
+  "18785379": {"_same_as": "18785352"}
+}

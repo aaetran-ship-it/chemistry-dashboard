@@ -119,6 +119,7 @@ section.s{padding:30px 0 6px}
 .spark{height:26px;margin-top:8px}
 .rk{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;background:#EEF1F6;color:#344054;margin-top:4px}
 .rk.r0{background:#E8E3FF;color:#4B32C3}.rk.r1{background:#DDF4F1;color:#0E7469}.rk.r2{background:#E3EEFF;color:#1D5BBF}
+.gsb{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fff;color:#1a73e8;text-decoration:none;vertical-align:middle}.gsb:before{content:'';width:14px;height:14px;border-radius:50%;background:conic-gradient(#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0)}.gsb:hover{background:#E8F0FE}
 .vb{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:999px;font-size:10.5px;background:#FFF4D6;color:#8A5A00;border:1px solid #F0D58A;vertical-align:middle}
 .pb{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:999px;font-size:10.5px;background:#FFE8B3;color:#7A4D00;vertical-align:middle}
 .more{margin-top:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 18px;font-size:13.5px;color:var(--ink)}
@@ -334,7 +335,7 @@ const T = {
   fYears:'السنوات', fMember:'الباحث', fRank:'المرتبة', fQ:'التصنيف', fTopic:'المجال', fType:'النوع', reset:'إعادة الضبط', all:'الكل', allM:'كل الباحثين',
   kPapers:'بحثًا منشورًا', kCites:'اقتباسًا', kH:'مؤشر h للقسم', kQ12:'في مجلات Q1 و Q2', kIntl:'بمشاركة دولية', kOA:'بوصول حر', kRes:'باحثًا من القسم', kPat:'براءة اختراع',
   s1:'النشر عبر السنوات', s1p:'الأعمدة عدد الأبحاث حسب تصنيف المجلة، والخط مجموع اقتباساتها. مرّر المؤشر للتفاصيل.', lgOther:'Q3 و Q4 وغير المصنف', lgCites:'الاقتباسات',
-  c2:'تصنيف المجلات', c2p:'أفضل ربع للمجلة في SCImago في سنة النشر. أبحاث 2026 مصنفة ببيانات 2025.', c6:'أكثر المجلات نشرًا لأبحاث القسم', c6p:'اضغط اسم المجلة للبحث عن أبحاثها.',
+  c2:'تصنيف المجلات', c2p:'ربع المجلة في SCImago لسنة نشر البحث. أبحاث 2026 و2027 مصنفة ببيانات 2025، والمجلة التي خرجت من Scopus تبقى بلا تصنيف بعد آخر سنة لها.', c6:'أكثر المجلات نشرًا لأبحاث القسم', c6p:'اضغط اسم المجلة للبحث عن أبحاثها.',
   s2:'مجالات البحث', s2p:'عدد الأبحاث في كل مجال وسنة. قد يقع البحث في أكثر من مجال. اضغط خلية لعرض أبحاثها.',
   s3:'الأبحاث الأكثر اقتباسًا', s3p:'ضمن التصفية الحالية.',
   s4:'الباحثون', s4p:'اضغط بطاقة الباحث لفتح ملفه.', sPubs:'الأكثر نشرًا', sCites:'الأكثر اقتباسًا', sAlpha:'أبجديًا', showAll: n => 'عرض جميع الباحثين (' + n + ')', showLess:'عرض أقل',
@@ -348,8 +349,10 @@ const T = {
   steps:[
    ['قائمة الأعضاء','أعضاء هيئة التدريس في القسم حسب كشف القسم الرسمي، مع مراتبهم العلمية الحالية.'],
    ['مطابقة الباحثين','رُبط كل عضو بملفه أو ملفاته في OpenAlex بالاسم وجهة الانتماء، ثم رُوجعت المطابقات يدويًا. المعلَّمون بـ«قيد التحقق» تنتظر مطابقتهم تأكيد القسم.'],
-   ['جمع الأبحاث','كل أعمال الأعضاء المنشورة من 2016 إلى 2026 من OpenAlex، مع حذف المكرر حين يشترك أكثر من عضو في بحث واحد.'],
-   ['تصنيف المجلات','أفضل ربع للمجلة (Q1–Q4) من SCImago في سنة النشر، بمطابقة رقم ISSN.'],
+   ['جمع الأبحاث','أعمال الأعضاء المنشورة من OpenAlex، مع حذف المكرر حين يشترك أكثر من عضو في بحث واحد، وإضافة الأبحاث المؤكدة التي لم تُربط بملف العضو بعد.'],
+   ['ما يُحتسب','المقالات والمراجعات وأوراق المؤتمرات والفصول والكتب والرسائل. لا تُحتسب ردود المؤلفين على المحكمين ولا المسودات قبل النشر (Preprints) ولا إشعارات السحب ولا التصحيحات ولا ملفات البنى البلورية.'],
+   ['سنة البحث','سنة عدد المجلة الذي نُشر فيه البحث من Crossref، كما يفعل Google Scholar. البحث المنشور إلكترونيًا في 2025 ضمن عدد 2026 يُحتسب في 2026، والبحث الموضوع في عدد 2027 يظهر في 2027.'],
+   ['تصنيف المجلات','ربع المجلة (Q1–Q4) من SCImago لسنة نشر البحث بمطابقة رقم ISSN. Arabian Journal of Chemistry مصنفة بقيمها السنوية في SCImago (Q2 في 2017–2018 وQ1 في 2019–2024)، وبحث 2025 فيها بلا تصنيف لأنها خرجت من Scopus بعد 2024.'],
    ['المجالات','تُحدد من كلمات مفتاحية في عنوان البحث، وقد يقع البحث في أكثر من مجال. «أخرى» لما لا يطابق أي مجال.'],
    ['التعاون الدولي والوصول الحر','البحث دولي إذا شارك فيه مؤلف من جهة خارج المملكة. والوصول الحر حسب بيانات الناشر في OpenAlex.'],
    ['براءات الاختراع','من Google Patents: البراءات التي يظهر فيها أعضاء القسم مخترعين، ممنوحة أو طلبات منشورة، مع التحقق من أسماء المخترعين.'],
@@ -360,7 +363,7 @@ const T = {
   hlGrowth:(a, b) => 'نمو الأبحاث من ' + a + ' (2016–2020) إلى ' + b + ' (2021–2025)', hlShare:'نسبة أبحاث Q1 و Q2 بين الفترتين نفسيهما', hlPeak:y => 'أعلى إنتاج سنوي، في عام ' + y,
   unq:'غير مصنف', sep:'، ', pct:'٪',
   mPubs:'بحثًا', mCites:'اقتباسًا', mH:'مؤشر h', mQ:'في Q1 و Q2', mPat:'براءة اختراع', mYears:'الأبحاث سنويًا', mTopics:'أبرز المجالات', mCo:'شركاؤه من القسم', mTop:'أكثر أبحاثه اقتباسًا', mPatL:'براءاته', mAll:'عرض كل أبحاثه في القائمة', mNone:'لا توجد أبحاث مرصودة في الفترة.',
-  types:{article:'مقالة', review:'مراجعة', 'book-chapter':'فصل كتاب', 'conference-paper':'ورقة مؤتمر', other:'أخرى'},
+  types:{article:'مقالة', review:'مراجعة', 'book-chapter':'فصل كتاب', 'conference-paper':'ورقة مؤتمر', other:'أخرى'}, gs:'ملفه في Google Scholar',
   topics:{nano:'المواد النانوية', sens:'الحساسات والكشف', photo:'الحفز الضوئي', env:'البيئة والمعالجة', energy:'الطاقة والتخزين', poly:'البوليمرات والأغشية', opt:'المواد الضوئية والمغناطيسية', bio:'التطبيقات الحيوية', green:'الكيمياء الخضراء', solar:'الخلايا الشمسية', comp:'الكيمياء الحاسوبية', synth:'التخليق والحفز', none:'أخرى'}
  },
  en: {
@@ -372,7 +375,7 @@ const T = {
   fYears:'Years', fMember:'Researcher', fRank:'Rank', fQ:'Quartile', fTopic:'Area', fType:'Type', reset:'Reset', all:'All', allM:'All researchers',
   kPapers:'publications', kCites:'citations', kH:'department h-index', kQ12:'in Q1 and Q2 journals', kIntl:'with international co-authors', kOA:'open access', kRes:'department researchers', kPat:'patents',
   s1:'Publications over time', s1p:'Bars show publications by journal quartile; the line shows their citations. Hover for details.', lgOther:'Q3, Q4 and unranked', lgCites:'Citations',
-  c2:'Journal quartiles', c2p:'Best SCImago quartile of the journal in the publication year. 2026 papers use 2025 data.', c6:'Most frequent journals', c6p:'Click a journal to search its papers.',
+  c2:'Journal quartiles', c2p:'SCImago quartile of the journal in the paper\'s year. 2026 and 2027 papers use 2025 data; a journal that left Scopus has no quartile after its last year.', c6:'Most frequent journals', c6p:'Click a journal to search its papers.',
   s2:'Research areas', s2p:'Publications per area and year. A paper can belong to more than one area. Click a cell to list its papers.',
   s3:'Most cited publications', s3p:'Within the current filters.',
   s4:'Researchers', s4p:'Click a card to open the researcher\'s profile.', sPubs:'Most published', sCites:'Most cited', sAlpha:'A–Z', showAll:n => 'Show all researchers (' + n + ')', showLess:'Show fewer',
@@ -386,8 +389,10 @@ const T = {
   steps:[
    ['Member list','Faculty members of the department from the official department roster, with their current academic ranks.'],
    ['Researcher matching','Each member was linked to their OpenAlex profile(s) by name and affiliation, and the matches were reviewed by hand. Members marked "Under review" await the department\'s confirmation.'],
-   ['Publications','All works by members published 2016–2026 from OpenAlex, de-duplicated when several members share a paper.'],
-   ['Journal quartiles','Best journal quartile (Q1–Q4) from SCImago in the publication year, matched by ISSN.'],
+   ['Publications','Members\' published works from OpenAlex, de-duplicated when several members share a paper, plus confirmed papers not yet linked to the member\'s profile.'],
+   ['What counts','Articles, reviews, conference papers, chapters, books and theses. Author responses to reviewers, preprints, retraction notices, corrections and crystal-structure datasets are not counted.'],
+   ['Year','The year of the journal issue the paper appeared in, from Crossref, as Google Scholar does. A paper online in 2025 in a 2026 issue counts in 2026; one placed in a 2027 issue shows in 2027.'],
+   ['Journal quartiles','SCImago quartile (Q1–Q4) for the paper\'s year, matched by ISSN. Arabian Journal of Chemistry uses its yearly SCImago values (Q2 in 2017–2018, Q1 in 2019–2024); its 2025 paper has no quartile because the journal left Scopus after 2024.'],
    ['Research areas','Assigned from keywords in the paper title; a paper can sit in several areas. "Other" covers papers that match none.'],
    ['International & open access','A paper is international when a co-author is affiliated outside Saudi Arabia. Open access follows the publisher data in OpenAlex.'],
    ['Patents','From Google Patents: patents listing department members as inventors, granted or published applications, with inventor names checked.'],
@@ -398,7 +403,7 @@ const T = {
   hlGrowth:(a, b) => 'Growth in publications from ' + a + ' (2016–2020) to ' + b + ' (2021–2025)', hlShare:'Share of Q1 and Q2 papers across the same two periods', hlPeak:y => 'Highest annual output, in ' + y,
   unq:'Unranked', sep:', ', pct:'%',
   mPubs:'publications', mCites:'citations', mH:'h-index', mQ:'in Q1 and Q2', mPat:'patents', mYears:'Publications per year', mTopics:'Main research areas', mCo:'Department co-authors', mTop:'Most cited publications', mPatL:'Patents', mAll:'Show all their publications in the list', mNone:'No publications found in the period.',
-  types:{article:'Article', review:'Review', 'book-chapter':'Book chapter', 'conference-paper':'Conference paper', other:'Other'},
+  types:{article:'Article', review:'Review', 'book-chapter':'Book chapter', 'conference-paper':'Conference paper', other:'Other'}, gs:'Google Scholar profile',
   topics:{nano:'Nanomaterials', sens:'Sensors & detection', photo:'Photocatalysis', env:'Environment & remediation', energy:'Energy & storage', poly:'Polymers & membranes', opt:'Optical & magnetic materials', bio:'Biomedical applications', green:'Green chemistry', solar:'Solar cells', comp:'Computational chemistry', synth:'Synthesis & catalysis', none:'Other'}
  }
 };
@@ -406,7 +411,7 @@ const RANKS = ['أستاذ', 'أستاذ مشارك', 'أستاذ مساعد', '
 const RANK_EN = {'أستاذ':'Professor', 'أستاذ مشارك':'Associate Professor', 'أستاذ مساعد':'Assistant Professor', 'محاضر':'Lecturer', 'معيد':'Teaching Assistant'};
 const TOPIC_KEYS = ['nano', 'sens', 'photo', 'env', 'energy', 'poly', 'opt', 'bio', 'green', 'solar', 'comp', 'synth', 'none'];
 const QC = {Q1:'#2BAE66', Q2:'#2D7DD2', Q3:'#F28C28', Q4:'#E6436D', 'غير مصنف':'#B8C0CC'};
-const Y0 = 2016, Y1 = 2026;
+const Y0 = 2016, Y1 = 2027;
 const fmt = d3.format(',');
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('chemLang') || 'ar';
@@ -716,6 +721,7 @@ function openProfile(name) {
   document.getElementById('pname').textContent = nm(name);
   document.getElementById('pen').textContent = LANG === 'ar' ? (m.en || '') : name;
   const prk = document.getElementById('prk'); prk.replaceChildren(el('span', 'rk r' + RANKS.indexOf(m.rank), rk(m.rank))); if (m.verify) prk.appendChild(el('span', 'vb', L('verify')));
+  if (m.gs) { const g = link('https://scholar.google.com/citations?user=' + encodeURIComponent(m.gs), L('gs')); g.className = 'gsb'; prk.appendChild(g); }
   const body = document.getElementById('pbody'); body.replaceChildren();
   const ms = el('div', 'mstats');
   [[fmt(s.pubs), L('mPubs')], [fmt(s.cites), L('mCites')], [s.h, L('mH')], [s.pubs ? Math.round(100 * s.q12 / s.pubs) + L('pct') : '—', L('mQ')], [m.patents || 0, L('mPat')]].forEach(([v, l]) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); ms.appendChild(d); });

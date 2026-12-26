@@ -22,13 +22,15 @@ jobs:
           python-version: "3.12"
       - name: جلب الأبحاث من OpenAlex
         run: python scripts/fetch_openalex.py
+      - name: جلب سنة عدد المجلة من Crossref
+        run: python scripts/fetch_crossref.py || echo "تعذر تحديث تواريخ Crossref، تُستخدم النسخة المحفوظة"
       - name: بناء بيانات اللوحة
         run: python scripts/build_site.py
       - name: حفظ البيانات المحدثة
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add site/data.json
+          git add site/data.json data/crossref_dates.json
           git diff --cached --quiet || (git commit -m "تحديث شهري للبيانات" && git pull --rebase -X ours origin main && git push) || echo "لم يُحفظ التحديث، يستمر النشر"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
