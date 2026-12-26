@@ -18,7 +18,7 @@ for rank, name, ids in M:
     for aid in ids:
         works, page = [], 1
         while True:
-            d = get(f'https://api.openalex.org/works?filter=author.id:{aid},publication_year:2015-2027&per_page=100&page={page}&select={SEL}')
+            d = get(f'https://api.openalex.org/works?filter=author.id:{aid},publication_year:2006-2027&per_page=100&page={page}&select={SEL}')
             works += d['results']
             if len(d['results']) < 100: break
             page += 1

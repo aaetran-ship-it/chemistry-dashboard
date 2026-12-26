@@ -351,6 +351,7 @@ const T = {
    ['مطابقة الباحثين','رُبط كل عضو بملفه أو ملفاته في OpenAlex بالاسم وجهة الانتماء، ثم رُوجعت المطابقات يدويًا. المعلَّمون بـ«قيد التحقق» تنتظر مطابقتهم تأكيد القسم.'],
    ['جمع الأبحاث','أعمال الأعضاء المنشورة من OpenAlex، مع حذف المكرر حين يشترك أكثر من عضو في بحث واحد، وإضافة الأبحاث المؤكدة التي لم تُربط بملف العضو بعد.'],
    ['ما يُحتسب','المقالات والمراجعات وأوراق المؤتمرات والفصول والكتب والرسائل. لا تُحتسب ردود المؤلفين على المحكمين ولا المسودات قبل النشر (Preprints) ولا إشعارات السحب ولا التصحيحات ولا ملفات البنى البلورية.'],
+   ['الفترة والانتماء','الأبحاث من 2007 حتى الآن، وتشمل أبحاث العضو قبل التحاقه بجامعة نجران. ويبين ملف كل عضو عدد أبحاثه بانتماء جامعة نجران وبانتماء جهات أخرى حسب OpenAlex، وقد تنقص بيانات الانتماء فيه أحيانًا.'],
    ['سنة البحث','سنة عدد المجلة الذي نُشر فيه البحث من Crossref، كما يفعل Google Scholar. البحث المنشور إلكترونيًا في 2025 ضمن عدد 2026 يُحتسب في 2026، والبحث الموضوع في عدد 2027 يظهر في 2027.'],
    ['تصنيف المجلات','ربع المجلة (Q1–Q4) من SCImago لسنة نشر البحث بمطابقة رقم ISSN. Arabian Journal of Chemistry مصنفة بقيمها السنوية في SCImago (Q2 في 2017–2018 وQ1 في 2019–2024)، وبحث 2025 فيها بلا تصنيف لأنها خرجت من Scopus بعد 2024.'],
    ['المجالات','تُحدد من كلمات مفتاحية في عنوان البحث، وقد يقع البحث في أكثر من مجال. «أخرى» لما لا يطابق أي مجال.'],
@@ -363,7 +364,7 @@ const T = {
   hlGrowth:(a, b) => 'نمو الأبحاث من ' + a + ' (2016–2020) إلى ' + b + ' (2021–2025)', hlShare:'نسبة أبحاث Q1 و Q2 بين الفترتين نفسيهما', hlPeak:y => 'أعلى إنتاج سنوي، في عام ' + y,
   unq:'غير مصنف', sep:'، ', pct:'٪',
   mPubs:'بحثًا', mCites:'اقتباسًا', mH:'مؤشر h', mQ:'في Q1 و Q2', mPat:'براءة اختراع', mYears:'الأبحاث سنويًا', mTopics:'أبرز المجالات', mCo:'شركاؤه من القسم', mTop:'أكثر أبحاثه اقتباسًا', mPatL:'براءاته', mAll:'عرض كل أبحاثه في القائمة', mNone:'لا توجد أبحاث مرصودة في الفترة.',
-  types:{article:'مقالة', review:'مراجعة', 'book-chapter':'فصل كتاب', 'conference-paper':'ورقة مؤتمر', other:'أخرى'}, gs:'ملفه في Google Scholar',
+  types:{article:'مقالة', review:'مراجعة', 'book-chapter':'فصل كتاب', 'conference-paper':'ورقة مؤتمر', other:'أخرى'}, gs:'ملفه في Google Scholar', notNj:'بانتماء جهة أخرى', njN:(a, o, u) => 'الانتماء حسب OpenAlex: ' + a + ' بانتماء جامعة نجران' + (o ? '، و' + o + ' بانتماء جهة أخرى' : '') + (u ? '، و' + u + ' دون انتماء مذكور' : '') + '.',
   topics:{nano:'المواد النانوية', sens:'الحساسات والكشف', photo:'الحفز الضوئي', env:'البيئة والمعالجة', energy:'الطاقة والتخزين', poly:'البوليمرات والأغشية', opt:'المواد الضوئية والمغناطيسية', bio:'التطبيقات الحيوية', green:'الكيمياء الخضراء', solar:'الخلايا الشمسية', comp:'الكيمياء الحاسوبية', synth:'التخليق والحفز', none:'أخرى'}
  },
  en: {
@@ -391,6 +392,7 @@ const T = {
    ['Researcher matching','Each member was linked to their OpenAlex profile(s) by name and affiliation, and the matches were reviewed by hand. Members marked "Under review" await the department\'s confirmation.'],
    ['Publications','Members\' published works from OpenAlex, de-duplicated when several members share a paper, plus confirmed papers not yet linked to the member\'s profile.'],
    ['What counts','Articles, reviews, conference papers, chapters, books and theses. Author responses to reviewers, preprints, retraction notices, corrections and crystal-structure datasets are not counted.'],
+   ['Period & affiliation','Publications from 2007 to date, including work from before the member joined Najran University. Each profile shows how many of the member\'s papers carry the Najran affiliation or another one in OpenAlex, whose affiliation data are sometimes incomplete.'],
    ['Year','The year of the journal issue the paper appeared in, from Crossref, as Google Scholar does. A paper online in 2025 in a 2026 issue counts in 2026; one placed in a 2027 issue shows in 2027.'],
    ['Journal quartiles','SCImago quartile (Q1–Q4) for the paper\'s year, matched by ISSN. Arabian Journal of Chemistry uses its yearly SCImago values (Q2 in 2017–2018, Q1 in 2019–2024); its 2025 paper has no quartile because the journal left Scopus after 2024.'],
    ['Research areas','Assigned from keywords in the paper title; a paper can sit in several areas. "Other" covers papers that match none.'],
@@ -403,7 +405,7 @@ const T = {
   hlGrowth:(a, b) => 'Growth in publications from ' + a + ' (2016–2020) to ' + b + ' (2021–2025)', hlShare:'Share of Q1 and Q2 papers across the same two periods', hlPeak:y => 'Highest annual output, in ' + y,
   unq:'Unranked', sep:', ', pct:'%',
   mPubs:'publications', mCites:'citations', mH:'h-index', mQ:'in Q1 and Q2', mPat:'patents', mYears:'Publications per year', mTopics:'Main research areas', mCo:'Department co-authors', mTop:'Most cited publications', mPatL:'Patents', mAll:'Show all their publications in the list', mNone:'No publications found in the period.',
-  types:{article:'Article', review:'Review', 'book-chapter':'Book chapter', 'conference-paper':'Conference paper', other:'Other'}, gs:'Google Scholar profile',
+  types:{article:'Article', review:'Review', 'book-chapter':'Book chapter', 'conference-paper':'Conference paper', other:'Other'}, gs:'Google Scholar profile', notNj:'Other affiliation', njN:(a, o, u) => 'Affiliation per OpenAlex: ' + a + ' with Najran University' + (o ? ', ' + o + ' with another institution' : '') + (u ? ', ' + u + ' with no affiliation listed' : '') + '.',
   topics:{nano:'Nanomaterials', sens:'Sensors & detection', photo:'Photocatalysis', env:'Environment & remediation', energy:'Energy & storage', poly:'Polymers & membranes', opt:'Optical & magnetic materials', bio:'Biomedical applications', green:'Green chemistry', solar:'Solar cells', comp:'Computational chemistry', synth:'Synthesis & catalysis', none:'Other'}
  }
 };
@@ -411,7 +413,7 @@ const RANKS = ['أستاذ', 'أستاذ مشارك', 'أستاذ مساعد', '
 const RANK_EN = {'أستاذ':'Professor', 'أستاذ مشارك':'Associate Professor', 'أستاذ مساعد':'Assistant Professor', 'محاضر':'Lecturer', 'معيد':'Teaching Assistant'};
 const TOPIC_KEYS = ['nano', 'sens', 'photo', 'env', 'energy', 'poly', 'opt', 'bio', 'green', 'solar', 'comp', 'synth', 'none'];
 const QC = {Q1:'#2BAE66', Q2:'#2D7DD2', Q3:'#F28C28', Q4:'#E6436D', 'غير مصنف':'#B8C0CC'};
-const Y0 = 2016, Y1 = 2027;
+const Y0 = 2007, Y1 = 2027;
 const fmt = d3.format(',');
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('chemLang') || 'ar';
@@ -541,7 +543,7 @@ function atomStart() {
     const rr = y => R0 + (y - Y0) / (Y1 - Y0) * (R1 - R0);
     for (let y = Y0; y <= Y1; y++) { ctx.beginPath(); ctx.arc(c, c, rr(y), 0, Math.PI * 2); ctx.strokeStyle = 'rgba(46,196,182,' + (y % 5 === 0 ? .22 : .09) + ')'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.fillStyle = 'rgba(159,179,200,.8)'; ctx.font = '10px "Noto Kufi Arabic", sans-serif'; ctx.textAlign = 'center';
-    [Y0, 2020, 2024, Y1].forEach(y => ctx.fillText(y, c, c - rr(y) - 3));
+    [Y0, 2012, 2017, 2022, Y1].forEach(y => ctx.fillText(y, c, c - rr(y) - 3));
     const any = AT.on.size !== D.papers.length;
     for (const d of AT.dots) {
       const p = d.p, ang = d.a + t * speed(p.y), r = rr(p.y) + d.j * W / 40, x = c + Math.cos(ang) * r, yy = c + Math.sin(ang) * r;
@@ -598,7 +600,7 @@ function drawYears(all) {
   svg.selectAll('.xl').data(rows, r => r.y).join('text').attr('class', 'xl').attr('text-anchor', 'middle').attr('font-size', 11.5).attr('fill', '#667085').attr('x', r => x(r.y) + x.bandwidth() / 2).attr('y', H - 8).text(r => W < 560 ? "'" + String(r.y).slice(2) : r.y);
 }
 function drawHighlights(all) {
-  const a = all.filter(p => p.y <= 2020), b = all.filter(p => p.y >= 2021 && p.y <= 2025);
+  const a = all.filter(p => p.y >= 2016 && p.y <= 2020), b = all.filter(p => p.y >= 2021 && p.y <= 2025);
   const sh = s => s.length ? Math.round(100 * s.filter(p => p.q === 'Q1' || p.q === 'Q2').length / s.length) : 0;
   const byY = d3.rollups(all, v => v.length, p => p.y).sort((x, y) => y[1] - x[1])[0] || ['—', 0];
   const g = a.length ? Math.round(100 * (b.length / a.length - 1)) : 0, P = L('pct');
@@ -726,6 +728,7 @@ function openProfile(name) {
   const ms = el('div', 'mstats');
   [[fmt(s.pubs), L('mPubs')], [fmt(s.cites), L('mCites')], [s.h, L('mH')], [s.pubs ? Math.round(100 * s.q12 / s.pubs) + L('pct') : '—', L('mQ')], [m.patents || 0, L('mPat')]].forEach(([v, l]) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); ms.appendChild(d); });
   body.appendChild(ms);
+  if (s.pubs) body.appendChild(el('p', 'cap', L('njN')(s.p.filter(x => x.nj === 1).length, s.p.filter(x => x.nj === 0).length, s.p.filter(x => x.nj == null).length)));
   if (!s.pubs) body.appendChild(el('p', 'cap', L('mNone')));
   else {
     body.appendChild(el('h4', null, L('mYears'))); const sp = sparkSVG(s.p); sp.style.height = '48px'; body.appendChild(sp);

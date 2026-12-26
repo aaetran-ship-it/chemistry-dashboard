@@ -12,7 +12,7 @@ CR = json.load(open(os.path.join(DATA, 'crossref_dates.json'))) if os.path.exist
 QM = json.load(open(os.path.join(DATA, 'quartiles_manual.json')))
 for k, v in list(QM.items()):
     if isinstance(v, dict) and '_same_as' in v: QM[k] = QM[v['_same_as']]
-FIRST, LAST = rules.THIS_YEAR - 10, rules.THIS_YEAR + 1  # next year: papers already placed in its issues
+FIRST, LAST = 2007, rules.THIS_YEAR + 1  # next year: papers already placed in its issues
 
 def quart(issns, year):
     for k in issns:
@@ -42,6 +42,13 @@ def topics(title):
     t = title.lower()
     return [k for k, rx in TOPICS if re.search(rx, t)]
 
+def najran(w, ids):
+    # the member's own authorship lists Najran University (extra works: any author does)
+    aus = [a for a in w['authorships'] if any((a['author'].get('id') or '').endswith(i) for i in ids)] if '_members' not in w else w['authorships']
+    inst = [i.get('display_name') or '' for a in aus for i in a.get('institutions') or []]
+    if any('Najran' in x for x in inst): return 1
+    return 0 if inst else None  # None: OpenAlex lists no affiliation for the member
+
 def international(w):
     cs = {c for au in w['authorships'] for c in (au.get('countries') or [])}
     return bool(cs - {'SA'})
@@ -70,7 +77,9 @@ for rank, name, ids in M:
                     d=(w.get('doi') or '').replace('https://doi.org/', ''), m=[],
                     a=[au['author'].get('display_name') or '' for au in w['authorships'][:8]], n=len(w['authorships']),
                     oa=bool((w.get('primary_location') or {}).get('is_oa')), tp=w.get('type') or '',
-                    i=international(w), g=topics(w.get('title') or ''))
+                    i=international(w), g=topics(w.get('title') or ''), nj=None)
+            f = najran(w, ids)
+            if f is not None and papers[w['id']]['nj'] != 1: papers[w['id']]['nj'] = f
             by_member[name].add(w['id'])
 ids = list(papers); idx = {k: i for i, k in enumerate(ids)}
 for name, s in by_member.items():
