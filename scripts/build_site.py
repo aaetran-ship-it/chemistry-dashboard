@@ -15,6 +15,31 @@ def quart(issns, year):
             return ys.get(str(y), '')
     return ''
 
+
+# Research areas, assigned from keywords in the title. A paper can sit in more than one area.
+import re
+TOPICS = [
+    ('sens', r'sensor|sensing|detection|detecting|biosens|determination of'),
+    ('photo', r'photocatal|photodegrad|degradation of|\bdyes?\b|methylene blue|rhodamine|organic pollutant'),
+    ('energy', r'supercapacit|capacitor|batter|cathode|anode|zinc-ion|zinc ion|lithium|sodium-ion|energy storage|hydrogen evolution|oxygen evolution|water splitting|electrocatal|fuel cell|\bher\b|\boer\b'),
+    ('solar', r'solar cell|photovoltaic|perovskite|dye-sensiti'),
+    ('env', r'adsor|removal|wastewater|heavy metal|water treatment|remediation|pollution|corrosion'),
+    ('bio', r'antibacter|antimicrob|anticancer|cytotox|\bdrugs?\b|antioxidant|wound|biomedical|cancer|antifung|biological activit|enzyme|tumou?r'),
+    ('poly', r'polymer|polyanil|hydrogel|membrane|chitosan|cellulose|polyvinyl|\bpva\b'),
+    ('comp', r'\bdft\b|density functional|computational|theoretical|docking|molecular dynamics|first-principles|first principles'),
+    ('synth', r'schiff|heterocycl|derivative|ligand|complexes|organic synthesis|synthesis of novel|\\bcatalys|\\bcatalytic|\\bnanocatal|syntheses'),
+    ('green', r'green synth|plant extract|leaf extract|biogenic|eco-friendly|sustainab|green route'),
+    ('nano', r'nanopart|nanocompos|nanostruct|nanorod|nanosheet|nanowire|quantum dot|graphene|mxene|nanomaterial|nanoflower|nanocub'),
+    ('opt', r'luminesc|optical|optoelectron|\bglass|thin film|dielectric|magnetic|phosphor'),
+]
+def topics(title):
+    t = title.lower()
+    return [k for k, rx in TOPICS if re.search(rx, t)]
+
+def international(w):
+    cs = {c for au in w['authorships'] for c in (au.get('countries') or [])}
+    return bool(cs - {'SA'})
+
 def h(c):
     c = sorted(c, reverse=True); return sum(1 for i, v in enumerate(c) if v >= i + 1)
 
@@ -28,7 +53,10 @@ for rank, name, ids in M:
                 src = (w.get('primary_location') or {}).get('source') or {}
                 papers[w['id']] = dict(t=w.get('title') or '', y=w['publication_year'], j=src.get('display_name') or '',
                     q=quart([src.get('issn_l')] + (src.get('issn') or []), w['publication_year']), c=w['cited_by_count'],
-                    d=(w.get('doi') or '').replace('https://doi.org/', ''), m=[])
+                    d=(w.get('doi') or '').replace('https://doi.org/', ''), m=[],
+                    a=[au['author'].get('display_name') or '' for au in w['authorships'][:8]], n=len(w['authorships']),
+                    oa=bool((w.get('primary_location') or {}).get('is_oa')), tp=w.get('type') or '',
+                    i=international(w), g=topics(w.get('title') or ''))
             by_member[name].add(w['id'])
 ids = list(papers); idx = {k: i for i, k in enumerate(ids)}
 for name, s in by_member.items():
