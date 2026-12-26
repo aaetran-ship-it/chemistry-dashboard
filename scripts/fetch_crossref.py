@@ -4,7 +4,7 @@ Each entry holds the year of the print date, of the journal issue's print date a
 online date. Entries without a print date are fetched again on every run, since articles in
 press get one when they are assigned to an issue.
 """
-import glob, json, os, time, urllib.parse, urllib.request
+import glob, json, os, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', 'data')
@@ -42,6 +42,10 @@ def get(url):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'chemistry-dashboard/1.0 (research record; mailto not set)'})
             return json.load(urllib.request.urlopen(req, timeout=120))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None  # DOI not registered with Crossref
+            print('retry', e); time.sleep(5 * (i + 1))
         except Exception as e:
             print('retry', e); time.sleep(5 * (i + 1))
     return None
