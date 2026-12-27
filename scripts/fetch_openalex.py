@@ -3,7 +3,7 @@ import json, os, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from members import M
 RAW = os.path.join(HERE, '..', 'data', 'raw'); os.makedirs(RAW, exist_ok=True)
-SEL = 'id,doi,title,publication_year,type,cited_by_count,primary_location,authorships'
+SEL = 'id,doi,title,publication_year,publication_date,type,cited_by_count,primary_location,authorships'
 
 def get(url):
     for _ in range(4):
