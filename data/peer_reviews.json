@@ -362,22 +362,22 @@
  {
   "name": "امل علي مانع عطران",
   "orcid": "0009-0006-6407-7033",
-  "total": 2,
+  "total": 3,
   "y1": 2025,
   "y2": 2026,
   "journals": [
+   {
+    "j": "Research on Chemical Intermediates",
+    "n": 2,
+    "y1": 2026,
+    "y2": 2026,
+    "src": "شهادتان من المجلة (يوليو وسبتمبر 2026)"
+   },
    {
     "j": "Separation and Purification Technology",
     "n": 1,
     "y1": 2025,
     "y2": 2025
-   },
-   {
-    "j": "Research on Chemical Intermediates",
-    "n": 1,
-    "y1": 2026,
-    "y2": 2026,
-    "src": "شهادة من المجلة (يوليو وسبتمبر 2026، قد تكون لبحث واحد)"
    }
   ]
  }
