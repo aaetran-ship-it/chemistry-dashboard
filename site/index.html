@@ -120,6 +120,12 @@ section.s{padding:30px 0 6px}
 .rk{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;background:#EEF1F6;color:#344054;margin-top:4px}
 .rk.r0{background:#E8E3FF;color:#4B32C3}.rk.r1{background:#DDF4F1;color:#0E7469}.rk.r2{background:#E3EEFF;color:#1D5BBF}
 .gsb{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fff;color:#1a73e8;text-decoration:none;vertical-align:middle}.gsb:before{content:'';width:14px;height:14px;border-radius:50%;background:conic-gradient(#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0)}.gsb:hover{background:#E8F0FE}
+.rvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.rv{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(13,27,42,.08)}
+.rv .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rv .hd b{font-size:28px;color:#0D1B2A}.rv .hd small{display:block;color:#667085;font-size:12px}
+.rv ul{list-style:none;margin:6px 0 0;padding:0;font-size:13px}.rv li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #EEF1F5}
+.rv li span:last-child{color:#667085;white-space:nowrap}
 .vb{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:999px;font-size:10.5px;background:#FFF4D6;color:#8A5A00;border:1px solid #F0D58A;vertical-align:middle}
 .pb{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:999px;font-size:10.5px;background:#FFE8B3;color:#7A4D00;vertical-align:middle}
 .more{margin-top:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 18px;font-size:13.5px;color:var(--ink)}
@@ -197,7 +203,7 @@ dialog::backdrop{background:rgba(13,27,42,.55)}
   <div class="wrap">
     <a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="3" fill="#FFB703"/><ellipse cx="13" cy="13" rx="11" ry="4.5" fill="none" stroke="#2EC4B6" stroke-width="1.4"/><ellipse cx="13" cy="13" rx="11" ry="4.5" fill="none" stroke="#2EC4B6" stroke-width="1.4" transform="rotate(60 13 13)"/><ellipse cx="13" cy="13" rx="11" ry="4.5" fill="none" stroke="#2EC4B6" stroke-width="1.4" transform="rotate(-60 13 13)"/></svg><span data-t="brand"></span></a>
     <div class="links">
-      <a href="#trend" data-t="nTrend"></a><a href="#topics" data-t="nTopics"></a><a href="#people" data-t="nPeople"></a><a href="#network" data-t="nNet"></a><a href="#patents" data-t="nPat"></a><a href="#explore" data-t="nPapers"></a><a href="#method" data-t="nMethod"></a>
+      <a href="#trend" data-t="nTrend"></a><a href="#topics" data-t="nTopics"></a><a href="#people" data-t="nPeople"></a><a href="#network" data-t="nNet"></a><a href="#patents" data-t="nPat"></a><a href="#reviews" data-t="nRev"></a><a href="#explore" data-t="nPapers"></a><a href="#method" data-t="nMethod"></a>
     </div>
     <button class="lang" id="lang" type="button"></button>
   </div>
@@ -298,6 +304,11 @@ dialog::backdrop{background:rgba(13,27,42,.55)}
     <div class="card tw"><table><thead><tr><th data-t="tNo"></th><th data-t="tTitle"></th><th data-t="tInv"></th><th class="n" data-t="tYear"></th><th class="n" data-t="tStatus"></th></tr></thead><tbody id="pt"></tbody></table>
       <p class="cap" style="margin-top:10px" id="pre"></p></div>
   </section>
+  <section class="s" id="reviews">
+    <div class="sh"><div><h2 data-t="s9"></h2><p data-t="s9p"></p></div></div>
+    <div class="rvg" id="rvg"></div>
+    <p class="cap" style="margin-top:10px" data-t="s9n"></p>
+  </section>
 
   <section class="s" id="explore">
     <div class="sh"><div><h2 data-t="s7"></h2><p data-t="s7p"></p></div></div>
@@ -328,18 +339,19 @@ dialog::backdrop{background:rgba(13,27,42,.55)}
 const T = {
  ar: {
   title:'أبحاث قسم الكيمياء · جامعة نجران', brand:'قسم الكيمياء', lang:'English',
-  nTrend:'الاتجاهات', nTopics:'المجالات', nPeople:'الباحثون', nNet:'التعاون', nPat:'براءات الاختراع', nPapers:'الأبحاث', nMethod:'المنهجية',
+  nTrend:'الاتجاهات', nTopics:'المجالات', nPeople:'الباحثون', nNet:'التعاون', nPat:'براءات الاختراع', nRev:'التحكيم', nPapers:'الأبحاث', nMethod:'المنهجية',
   org:'جامعة نجران · كلية العلوم والآداب', h1a:'أبحاث قسم', h1b:'الكيمياء',
   lead:(n, c, y1, y2, r) => 'سجل تفاعلي يضم <b>' + n + '</b> بحثًا نُشرت بين ' + y1 + ' و' + y2 + ' لأعضاء القسم، حصدت <b>' + c + '</b> اقتباسًا، وشارك فيها <b>' + r + '</b> باحثًا من أعضائه.',
   ctaPapers:'تصفّح الأبحاث', ctaPeople:'الباحثون', atomCap:'كل نقطة بحث منشور. المدارات سنوات النشر من الأقدم في المركز، وحجم النقطة بعدد الاقتباسات، ولونها بتصنيف المجلة.',
   fYears:'السنوات', fMember:'الباحث', fRank:'المرتبة', fQ:'التصنيف', fTopic:'المجال', fType:'النوع', reset:'إعادة الضبط', all:'الكل', allM:'كل الباحثين',
   kPapers:'بحثًا منشورًا', kCites:'اقتباسًا', kH:'مؤشر h للقسم', kQ12:'في مجلات Q1 و Q2', kIntl:'بمشاركة دولية', kOA:'بوصول حر', kRes:'باحثًا من القسم', kPat:'براءة اختراع',
-  s1:'النشر عبر السنوات', s1p:'الأعمدة عدد الأبحاث حسب تصنيف المجلة، والخط مجموع اقتباساتها. مرّر المؤشر للتفاصيل.', lgOther:'Q3 و Q4 وغير المصنف', lgCites:'الاقتباسات',
+  s1:'النشر عبر السنوات', s1p:'الأعمدة عدد الأبحاث حسب تصنيف المجلة، والخط مجموع اقتباساتها. مرّر المؤشر للتفاصيل.', lgOther:'Q3 و Q4', lgCites:'الاقتباسات',
   c2:'تصنيف المجلات', c2p:'ربع المجلة في SCImago لسنة نشر البحث. أبحاث 2026 و2027 مصنفة ببيانات 2025، والمجلة التي خرجت من Scopus تبقى بلا تصنيف بعد آخر سنة لها.', c6:'أكثر المجلات نشرًا لأبحاث القسم', c6p:'اضغط اسم المجلة للبحث عن أبحاثها.',
   s2:'مجالات البحث', s2p:'عدد الأبحاث في كل مجال وسنة. قد يقع البحث في أكثر من مجال. اضغط خلية لعرض أبحاثها.',
   s3:'الأبحاث الأكثر اقتباسًا', s3p:'ضمن التصفية الحالية.',
   s4:'الباحثون', s4p:'اضغط بطاقة الباحث لفتح ملفه.', sPubs:'الأكثر نشرًا', sCites:'الأكثر اقتباسًا', sAlpha:'أبجديًا', showAll: n => 'عرض جميع الباحثين (' + n + ')', showLess:'عرض أقل',
   s5:'شبكة التعاون داخل القسم', s5p:'يربط الخط بين باحثَين اشتركا في بحث أو أكثر، ويزداد سمكه بعدد الأبحاث المشتركة. حجم الدائرة بعدد الأبحاث. اضغط دائرة لفتح ملف الباحث.',
+  s9:'تحكيم الأبحاث العلمية (Peer Review)', s9p:'الأعضاء الذين حكّموا أبحاثًا لمجلات علمية، كما يظهر في سجلاتهم العامة على ORCID.', s9n:'المصدر: قسم Peer review في سجل ORCID العام لكل عضو (27/12/2026). عناوين الأبحاث المحكّمة سرية ولا تُعرض. عدم ظهور عضو هنا لا يعني أنه لم يحكّم، بل أن سجله لا يعرض مراجعاته.', rvN:n => n + ' مراجعة', rvJ:n => 'في ' + n + ' مجلة', rvMore:n => 'و' + n + ' مجلات أخرى',
   s6:'براءات الاختراع', s6p:'براءات أعضاء القسم المسجلة في Google Patents منذ 2016.', pAll:'براءة اختراع', pGr:'ممنوحة', pPe:'طلبات منشورة', pInv:'أعضاء مخترعون',
   tNo:'رقم البراءة', tTitle:'موضوع الاختراع', tInv:'المخترعون من القسم', tYear:'السنة', tStatus:'الحالة', granted:'ممنوحة', pending:'طلب منشور',
   pre:(n, who, list) => 'إضافة إلى ' + n + ' براءات سابقة قبل 2016 (' + who + '): ' + list,
@@ -350,6 +362,7 @@ const T = {
    ['قائمة الأعضاء','أعضاء هيئة التدريس في القسم حسب كشف القسم الرسمي، مع مراتبهم العلمية الحالية.'],
    ['مطابقة الباحثين','رُبط كل عضو بملفه أو ملفاته في OpenAlex بالاسم وجهة الانتماء، ثم رُوجعت المطابقات يدويًا. المعلَّمون بـ«قيد التحقق» تنتظر مطابقتهم تأكيد القسم.'],
    ['جمع الأبحاث','أعمال الأعضاء المنشورة من OpenAlex، مع حذف المكرر حين يشترك أكثر من عضو في بحث واحد، وإضافة الأبحاث المؤكدة التي لم تُربط بملف العضو بعد.'],
+   ['الأبحاث المصنفة فقط','تعرض الصفحة الأبحاث المنشورة في مجلات لها تصنيف Q1–Q4 في SCImago فقط، وكل الأعداد والاقتباسات ومؤشر h محسوبة منها. حُذف {U} بحثًا في مجلات غير مصنفة أو خرجت من Scopus أو في كتب ومؤتمرات، وهي محفوظة في قاعدة البيانات ويمكن إرجاع ما يثبت تصنيفه.'],
    ['ما يُحتسب','المقالات والمراجعات وأوراق المؤتمرات والفصول والكتب والرسائل. لا تُحتسب ردود المؤلفين على المحكمين ولا المسودات قبل النشر (Preprints) ولا إشعارات السحب ولا التصحيحات ولا ملفات البنى البلورية.'],
    ['الفترة والانتماء','الأبحاث من 2007 حتى الآن، وتشمل أبحاث العضو قبل التحاقه بجامعة نجران. ويبين ملف كل عضو عدد أبحاثه بانتماء جامعة نجران وبانتماء جهات أخرى حسب OpenAlex، وقد تنقص بيانات الانتماء فيه أحيانًا.'],
    ['سنة البحث','سنة عدد المجلة الذي نُشر فيه البحث من Crossref، كما يفعل Google Scholar. البحث المنشور إلكترونيًا في 2025 ضمن عدد 2026 يُحتسب في 2026، والبحث الموضوع في عدد 2027 يظهر في 2027.'],
@@ -369,18 +382,19 @@ const T = {
  },
  en: {
   title:'Department of Chemistry Research · Najran University', brand:'Department of Chemistry', lang:'العربية',
-  nTrend:'Trends', nTopics:'Areas', nPeople:'Researchers', nNet:'Collaboration', nPat:'Patents', nPapers:'Publications', nMethod:'Method',
+  nTrend:'Trends', nTopics:'Areas', nPeople:'Researchers', nNet:'Collaboration', nPat:'Patents', nRev:'Peer review', nPapers:'Publications', nMethod:'Method',
   org:'Najran University · College of Science and Arts', h1a:'Research in the', h1b:'Department of Chemistry',
   lead:(n, c, y1, y2, r) => 'An interactive record of <b>' + n + '</b> publications by department members between ' + y1 + ' and ' + y2 + ', with <b>' + c + '</b> citations and <b>' + r + '</b> contributing researchers.',
   ctaPapers:'Browse publications', ctaPeople:'Researchers', atomCap:'Each dot is a publication. Orbits are publication years, oldest at the centre; dot size shows citations and colour shows journal quartile.',
   fYears:'Years', fMember:'Researcher', fRank:'Rank', fQ:'Quartile', fTopic:'Area', fType:'Type', reset:'Reset', all:'All', allM:'All researchers',
   kPapers:'publications', kCites:'citations', kH:'department h-index', kQ12:'in Q1 and Q2 journals', kIntl:'with international co-authors', kOA:'open access', kRes:'department researchers', kPat:'patents',
-  s1:'Publications over time', s1p:'Bars show publications by journal quartile; the line shows their citations. Hover for details.', lgOther:'Q3, Q4 and unranked', lgCites:'Citations',
+  s1:'Publications over time', s1p:'Bars show publications by journal quartile; the line shows their citations. Hover for details.', lgOther:'Q3 and Q4', lgCites:'Citations',
   c2:'Journal quartiles', c2p:'SCImago quartile of the journal in the paper\'s year. 2026 and 2027 papers use 2025 data; a journal that left Scopus has no quartile after its last year.', c6:'Most frequent journals', c6p:'Click a journal to search its papers.',
   s2:'Research areas', s2p:'Publications per area and year. A paper can belong to more than one area. Click a cell to list its papers.',
   s3:'Most cited publications', s3p:'Within the current filters.',
   s4:'Researchers', s4p:'Click a card to open the researcher\'s profile.', sPubs:'Most published', sCites:'Most cited', sAlpha:'A–Z', showAll:n => 'Show all researchers (' + n + ')', showLess:'Show fewer',
   s5:'Collaboration within the department', s5p:'Lines join researchers who co-authored one or more papers; thicker lines mean more shared papers. Circle size shows publications. Click a circle to open the profile.',
+  s9:'Peer review', s9p:'Members who reviewed papers for scientific journals, as listed on their public ORCID records.', s9n:'Source: the Peer review section of each member\'s public ORCID record (27/12/2026). Reviewed manuscripts are confidential and not shown. A member missing here may still review; their record just does not list it.', rvN:n => n + (n == 1 ? ' review' : ' reviews'), rvJ:n => 'for ' + n + (n == 1 ? ' journal' : ' journals'), rvMore:n => 'and ' + n + ' more journals',
   s6:'Patents', s6p:'Department members\' patents found in Google Patents since 2016.', pAll:'patents', pGr:'granted', pPe:'published applications', pInv:'inventor members',
   tNo:'Patent number', tTitle:'Invention', tInv:'Department inventors', tYear:'Year', tStatus:'Status', granted:'Granted', pending:'Application',
   pre:(n, who, list) => 'Plus ' + n + ' earlier patents before 2016 (' + who + '): ' + list,
@@ -391,6 +405,7 @@ const T = {
    ['Member list','Faculty members of the department from the official department roster, with their current academic ranks.'],
    ['Researcher matching','Each member was linked to their OpenAlex profile(s) by name and affiliation, and the matches were reviewed by hand. Members marked "Under review" await the department\'s confirmation.'],
    ['Publications','Members\' published works from OpenAlex, de-duplicated when several members share a paper, plus confirmed papers not yet linked to the member\'s profile.'],
+   ['Ranked journals only','The page lists only papers in journals with a SCImago quartile (Q1–Q4); all counts, citations and h-index are computed from them. {U} papers in unranked or discontinued journals, books and proceedings were removed; they are kept in the database and can be restored if a quartile is confirmed.'],
    ['What counts','Articles, reviews, conference papers, chapters, books and theses. Author responses to reviewers, preprints, retraction notices, corrections and crystal-structure datasets are not counted.'],
    ['Period & affiliation','Publications from 2007 to date, including work from before the member joined Najran University. Each profile shows how many of the member\'s papers carry the Najran affiliation or another one in OpenAlex, whose affiliation data are sometimes incomplete.'],
    ['Year','The year of the journal issue the paper appeared in, from Crossref, as Google Scholar does. A paper online in 2025 in a 2026 issue counts in 2026; one placed in a 2027 issue shows in 2027.'],
@@ -450,7 +465,7 @@ function opts(sel, items, val) { sel.replaceChildren(...items.map(([v, t]) => ne
 function fillSelects() {
   opts(document.getElementById('fm'), [['', L('allM')]].concat(D.members.filter(m => m.pubs).sort((a, b) => nm(a.name).localeCompare(nm(b.name), LANG)).map(m => [m.name, nm(m.name)])), S.m);
   opts(document.getElementById('fr'), [['', L('all')]].concat(RANKS.map(r => [r, rk(r)])), S.r);
-  opts(document.getElementById('fq'), [['', L('all')], ['Q1', 'Q1'], ['Q2', 'Q2'], ['Q3', 'Q3'], ['Q4', 'Q4'], ['غير مصنف', L('unq')]], S.q);
+  opts(document.getElementById('fq'), [['', L('all')], ['Q1', 'Q1'], ['Q2', 'Q2'], ['Q3', 'Q3'], ['Q4', 'Q4']], S.q);
   opts(document.getElementById('fg'), [['', L('all')]].concat(TOPIC_KEYS.map(k => [k, L('topics')[k]])), S.g);
   opts(document.getElementById('ft'), [['', L('all')]].concat(Object.entries(L('types'))), S.t);
   const ys = d3.range(Y0, Y1 + 1).map(y => [String(y), String(y)]);
@@ -489,7 +504,7 @@ function applyLang() {
   document.getElementById('foot').textContent = L('foot')(D.updated);
   const st = document.getElementById('steps'); st.replaceChildren();
   const cols = ['#2EC4B6', '#7B61FF', '#3A86FF', '#2BAE66', '#EF476F', '#F28C28', '#E9A800', '#0D1B2A'];
-  L('steps').forEach(([h, p], i) => { const d = el('div', 'step'); const n = el('div', 'i', i + 1); n.style.background = cols[i]; const t = el('div'); t.append(el('b', null, h), el('p', null, p)); d.append(n, t); st.appendChild(d); });
+  L('steps').forEach(([h, p], i) => { const d = el('div', 'step'); const n = el('div', 'i', i + 1); n.style.background = cols[i % cols.length]; const t = el('div'); t.append(el('b', null, h), el('p', null, p.replace('{U}', fmt(D.unranked || 0)))); d.append(n, t); st.appendChild(d); });
 }
 function selNames() { return new Set(D.members.filter(m => (!S.m || m.name === S.m) && (!S.r || m.rank === S.r)).map(m => m.name)); }
 function filtered(ignore) {
@@ -522,7 +537,7 @@ function render(first) {
   if (S.y1 !== Y0 || S.y2 !== Y1) parts.push(S.y1 + '–' + S.y2);
   document.getElementById('ftag').textContent = parts.length ? L('showing') + parts.join(' · ') : '';
   drawChips(); drawYears(filtered({y: 1})); drawHighlights(filtered({y: 1})); drawDonut(filtered({q: 1})); drawJournals(papers);
-  drawHeat(filtered({y: 1, g: 1})); drawTops(papers); drawPeople(); drawNet(); drawPatents(pats, names); drawList(); atomMark();
+  drawHeat(filtered({y: 1, g: 1})); drawTops(papers); drawPeople(); drawNet(); drawPatents(pats, names); drawReviews(); drawList(); atomMark();
 }
 
 /* ---------- hero atom (canvas) ---------- */
@@ -611,7 +626,7 @@ function drawHighlights(all) {
 function drawDonut(papers) {
   const box = document.getElementById('donut'), W = box.clientWidth, H = 250, Rd = Math.min(100, W / 4.2), R = rtl(), tot = papers.length;
   const q = d3.rollup(papers, v => v.length, p => p.qq);
-  const data = ['Q1', 'Q2', 'Q3', 'Q4', 'غير مصنف'].map(k => ({k, v: q.get(k) || 0}));
+  const data = ['Q1', 'Q2', 'Q3', 'Q4'].map(k => ({k, v: q.get(k) || 0}));
   const svg = d3.select(box).selectAll('svg').data([1]).join('svg').attr('width', W).attr('height', H);
   const g = svg.selectAll('g.d').data([1]).join('g').attr('class', 'd').attr('transform', `translate(${R ? W - Rd - 8 : Rd + 8},${H / 2})`);
   const arc = d3.arc().innerRadius(Rd * .62).outerRadius(Rd).padAngle(.014).cornerRadius(3), pie = d3.pie().sort(null).value(d => d.v);
@@ -781,6 +796,18 @@ function drawNet() {
 
 /* ---------- patents ---------- */
 function cell(tr, v, cls) { const c = tr.insertCell(); if (cls) c.className = cls; if (v instanceof Node) c.appendChild(v); else c.textContent = v; return c; }
+function drawReviews() {
+  const box = document.getElementById('rvg'); box.replaceChildren();
+  (D.reviews || []).forEach(r => {
+    const c = el('div', 'rv'), hd = el('div', 'hd'), who = el('div');
+    who.append(memTag(r.name), el('small', null, L('rvJ')(r.journals.length) + ' · ' + (r.y1 === r.y2 ? r.y1 : r.y1 + '–' + r.y2)));
+    const n = el('div'); n.append(el('b', null, fmt(r.total)), el('small', null, L('rvN')(r.total).replace(/^[\d,]+ /, '')));
+    hd.append(who, n); c.appendChild(hd);
+    const ul = el('ul'); r.journals.slice(0, 5).forEach(j => { const li = el('li'); li.append(el('span', null, j.j), el('span', null, j.n + ' · ' + (j.y1 === j.y2 ? j.y1 : j.y1 + '–' + j.y2))); ul.appendChild(li); });
+    if (r.journals.length > 5) ul.appendChild(el('li', null, L('rvMore')(r.journals.length - 5)));
+    c.appendChild(ul); box.appendChild(c);
+  });
+}
 function drawPatents(pats, names) {
   const tb = document.getElementById('pt'); tb.replaceChildren();
   pats.slice().sort((a, b) => b.year - a.year).forEach(p => {

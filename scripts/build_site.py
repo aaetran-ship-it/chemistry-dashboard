@@ -85,6 +85,15 @@ ids = list(papers); idx = {k: i for i, k in enumerate(ids)}
 for name, s in by_member.items():
     for k in s: papers[k]['m'].append(name)
 plist = [papers[k] for k in ids]
+# Only papers in journals with a SCImago quartile are shown; the rest are kept in data/ so they can be restored
+RANKED = {'Q1', 'Q2', 'Q3', 'Q4'}
+unr = [p for p in plist if p['q'] not in RANKED]
+json.dump(sorted(({'y': p['y'], 'j': p['j'], 't': p['t'], 'd': p['d'], 'm': p['m']} for p in unr), key=lambda p: (p['j'], p['y'])),
+          open(os.path.join(DATA, 'papers_unranked.json'), 'w'), ensure_ascii=False, indent=0)
+plist = [p for p in plist if p['q'] in RANKED]
+keep = {id(p) for p in plist}
+for name in list(by_member):
+    by_member[name] = {k for k in by_member[name] if id(papers[k]) in keep}
 pc = collections.Counter(m for p in P for m in p['members'])
 # Members whose publication matching is still awaiting the department's confirmation
 VERIFY = {'عائدة يوسف عبد الرحمن محمد حبيب', 'احمد عبدالباقي ابراهيم محمد', 'مصطفى أحمد رزق جاب الله'}
@@ -107,7 +116,7 @@ for rank, name, aids in M:
     qc = collections.Counter(p['q'] for p in ps)
     members.append(dict(name=name, rank=rank, pubs=len(ps), cites=sum(p['c'] for p in ps), h=h([p['c'] for p in ps]),
         q1=qc['Q1'], q2=qc['Q2'], patents=pc.get(name, 0), verify=name in VERIFY, en=en_name(name, aids), gs=GS.get(name, '')))
-out = dict(updated=datetime.date.today().isoformat(), papers=plist, members=members, patents=P, patents_pre=P0)
+out = dict(updated=datetime.date.today().isoformat(), papers=plist, reviews=json.load(open(os.path.join(DATA, 'peer_reviews.json'))), unranked=len(unr), members=members, patents=P, patents_pre=P0)
 os.makedirs(SITE, exist_ok=True)
 json.dump(out, open(os.path.join(SITE, 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(plist), 'papers', len(members), 'members', 'skipped', dict(skipped))
